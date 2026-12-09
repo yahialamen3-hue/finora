@@ -252,6 +252,8 @@ const dlabel=ms=>{const d=day0(new Date(ms)),t=day0(new Date()),k=Math.round((t-
 const when=t=>t.date||t.at;
 const apb=(key,on,p,v)=>{D.fa=D.fa||{};const o=D.fa[key];if(on&&!o){p=p==='card'?'card':'cash';D[p]=(+D[p]||0)+(+v||0);D.fa[key]={p,v:+v||0}}else if(!on&&o){D[o.p]=(+D[o.p]||0)-o.v;delete D.fa[key]}};
 const syncE=t=>{if(t.kind!=='exp'||!(t.at>=(D.ecut||0)))return;apb('e:'+t.id,false);if(!t.rf)apb('e:'+t.id,true,t.pay,-t.amt)};
+const dnmOf=k=>((D.debts||[]).find(z=>nrm(z.name)===k||'d:'+z.id===k||'dt:'+z.id===k)||{}).name||'';
+const dtx=(key,on,pay,amt,nm,at)=>{(D.tx||[]).filter(t=>t.dk===key).forEach(t=>apb('e:'+t.id,false));D.tx=(D.tx||[]).filter(t=>t.dk!==key);if(on&&amt>0){const t={id:Date.now()+Math.floor(Math.random()*999),kind:'exp',name:'دين '+nm,amt,at:Math.max(at||Date.now(),D.ecut||0),pay:pay==='card'?'card':'cash',dk:key};D.tx.push(t);syncE(t)}};
 const CATS=[
  ['coffee','قهوة','<path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 7c0-1 1-1.5 1-2.5M12.5 7c0-1 1-1.5 1-2.5"/>','قهوة كابتشينو كابتشينو لاتيه نسكافيه اسبريسو ماكياتو موكا كافيه شاهي شاي امريكانو'],
  ['food','أكل','<path d="M4 12h16"/><path d="M5 12a7 7 0 0 0 14 0"/><path d="M8 9c1-3 7-3 8 0"/>','بيتزا شاورما برجر برقر مكرونة غداء عشاء فطور ساندويتش سندويتش كسكسي بازين مطعم دجاج لحم سمك كباب فلافل تونة بيض كرواسون'],
@@ -737,10 +739,10 @@ document.addEventListener('click',e=>{
   else if(a==='copen'){window.cSkip=1;S.cOpen=S.cOpen===ds.i?null:ds.i;render()}
   else if(a==='dop'){S.dopen=S.dopen===ds.i?null:ds.i;render()}
   else if(a==='dnm'){S.dn=ds.i;render()}
-  else if(a==='drep'){const v=numv(($('dpv')||{}).value||'');if(v>0){const id=Date.now(),py=ds.p==='card'?'card':'cash';D.debts.push({id,name:ds.i,amt:-v,pay:py,rep:1});apb('d:'+id,true,py,-v);save();render()}}
-  else if(a==='dgtg'){const g=(D.debts||[]).filter(z=>nrm(z.name)===ds.i),it=g.filter(z=>!z.rep),all=it.every(z=>z.paid);if(all){apb('dp:'+ds.i,false);it.forEach(z=>apb('dt:'+z.id,false))}else{const un=it.filter(z=>!z.paid),left=un.reduce((s,z)=>s+z.amt,0)+g.filter(z=>z.rep).reduce((s,z)=>s+z.amt,0),cd=un.filter(z=>z.pay==='card').reduce((s,z)=>s+z.amt,0);if(left>0)apb('dp:'+ds.i,true,cd*2>left?'card':'cash',-left)}it.forEach(z=>z.paid=!all);save();render()}
-  else if(a==='dtg'){const x=(D.debts||[]).find(z=>z.id===+ds.i);if(x){x.paid=!x.paid;apb('dt:'+x.id,x.paid,x.pay,-x.amt);save();render()}}
-  else if(a==='ddel'){apb('d:'+ds.i,false);apb('dt:'+ds.i,false);D.debts=(D.debts||[]).filter(z=>z.id!==+ds.i);save();render()}
+  else if(a==='drep'){const v=numv(($('dpv')||{}).value||'');if(v>0){const id=Date.now(),py=ds.p==='card'?'card':'cash';D.debts.push({id,name:ds.i,amt:-v,pay:py,rep:1});dtx('d:'+id,true,py,v,dnmOf(ds.i)||ds.i);save();render()}}
+  else if(a==='dgtg'){const g=(D.debts||[]).filter(z=>nrm(z.name)===ds.i),it=g.filter(z=>!z.rep),all=it.every(z=>z.paid);if(all){dtx('dp:'+ds.i,false);it.forEach(z=>dtx('dt:'+z.id,false))}else{const un=it.filter(z=>!z.paid),left=un.reduce((s,z)=>s+z.amt,0)+g.filter(z=>z.rep).reduce((s,z)=>s+z.amt,0),cd=un.filter(z=>z.pay==='card').reduce((s,z)=>s+z.amt,0);if(left>0)dtx('dp:'+ds.i,true,cd*2>left?'card':'cash',left,dnmOf(ds.i))}it.forEach(z=>z.paid=!all);save();render()}
+  else if(a==='dtg'){const x=(D.debts||[]).find(z=>z.id===+ds.i);if(x){x.paid=!x.paid;dtx('dt:'+x.id,x.paid,x.pay,x.amt,x.name);save();render()}}
+  else if(a==='ddel'){dtx('d:'+ds.i,false);dtx('dt:'+ds.i,false);D.debts=(D.debts||[]).filter(z=>z.id!==+ds.i);save();render()}
   else if(a==='abadd'){const v=$('abn').value;if(v){D.abs=D.abs||[];if(!D.abs.includes(v))D.abs.push(v);save();salSync();render()}}
   else if(a==='sxadd'){(D.sec=D.sec||[]).push({id:Date.now(),name:'',amt:0,mk:k});save();render()}
   else if(a==='fxadd'){D.fixed.push({id:Date.now(),name:'',amt:0,pay:'cash'});save();render()}
@@ -857,6 +859,7 @@ document.addEventListener('touchmove',e=>{if(!document.documentElement.classList
 const st=window.BOOT.screen;
 if(!D.mig3){(D.tx||[]).forEach(t=>{if(t.kind==='exp')t.name=tidy(t.name)});D.mig3=1;save()}
 const salSync=()=>{if(!D.k2)return;const n=new Date();[new Date(n.getFullYear(),n.getMonth()-1,1),n].forEach(d=>{const k=mkey(d);if(D.lst&&k<D.lst)return;const w=D.salaryOn?month(d).workAmt:0,o=(D.fa||{})['sal:'+k];if((o?o.v:0)!==w){apb('sal:'+k,false);if(w)apb('sal:'+k,true,'cash',w);save()}})};salSync();setInterval(()=>{salSync();if(S.screen==='home')render()},36e5);
+if(D.fa&&!D.mig5){D.mig5=1;Object.keys(D.fa).filter(k=>/^(d|dt|dp):/.test(k)).forEach(k=>{const o=D.fa[k],id=+k.split(':')[1];const nm=k.startsWith('dp:')?dnmOf(k.slice(3)):dnmOf(k);delete D.fa[k];D[o.p]=(+D[o.p]||0)-o.v;dtx(k,true,o.p,-o.v,nm||k.slice(k.indexOf(':')+1),id>1e12?id:Date.now())})}save();
 {let c=null;try{c=JSON.parse(localStorage.getItem('fx'))}catch(e){}if(D.k2){if(c&&c.v===BV)vrun(c.j);else if(D.phone)vx(D.phone).then(ok=>ok&&render())}}
 render();fixKb();setTimeout(()=>{if(S.screen==='home')countUp();reveal()},60);
 if(D.ob&&(st==='addExp'||st==='addSvc'))openFlow(st==='addExp'?'exp':'svc');
