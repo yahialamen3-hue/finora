@@ -213,12 +213,15 @@ canvas.dust{position:fixed;inset:0;pointer-events:none;z-index:65}
 .hh .big .cur{-webkit-text-fill-color:rgba(243,241,234,.6);letter-spacing:0}
 .mini b{font-weight:600;background:linear-gradient(180deg,#fff,#b9c0b9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hh .icon,.mini{background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.2)}
-nav{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px!important}
+nav{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;--b:min(54px,calc((100vw - 192px)/4));display:grid!important;grid-template-columns:calc(2*var(--b) + 8px) auto calc(2*var(--b) + 8px)}
+nav>.cb{justify-self:end}
+nav .ns{display:flex;gap:8px;align-items:center}
+nav .np{gap:2px;padding:6px}
+nav .np button{width:42px;height:42px;border-radius:21px}
 .np{display:flex;gap:4px;align-items:center;padding:8px 10px;border-radius:34px;background:linear-gradient(180deg,color-mix(in srgb,var(--dark) 85%,#fff),color-mix(in srgb,var(--dark) 80%,#000));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 28px rgba(0,0,0,.35)}
-nav>.cb{width:54px;height:54px;border-radius:27px;background:linear-gradient(180deg,color-mix(in srgb,var(--dark) 85%,#fff),color-mix(in srgb,var(--dark) 80%,#000));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 28px rgba(0,0,0,.35)}
-nav>.plus{width:54px;height:54px;border-radius:27px}
+nav>.cb{width:var(--b);height:var(--b);border-radius:50%;background:linear-gradient(180deg,color-mix(in srgb,var(--dark) 85%,#fff),color-mix(in srgb,var(--dark) 80%,#000));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 28px rgba(0,0,0,.35)}
+nav .plus{width:var(--b);height:var(--b);border-radius:50%}
 nav .scan{display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:1;color:var(--dark)}
-@media(max-width:370px){nav{gap:6px!important}nav>.plus,nav>.cb{width:50px;height:50px}}
 nav button{opacity:.7}
 nav button.on{background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 nav .plus{background:linear-gradient(150deg,#fff,#d9dbd2);box-shadow:0 0 0 3px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.3)}
@@ -971,7 +974,7 @@ function render(){
   const view=VIEWS()[sc]();
   const nb=(k,ic,c='')=>`<button class="${c} ${sc===k?'on':''}" data-go="${k}">${ic}</button>`;
   const showNav=MAIN.includes(sc)||sc==='log';
-  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><label class="plus scan" aria-label="scan">${I.scan}<input type="file" id="rcf" accept="image/*" style="display:none"></label><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
+  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><div class="ns"><label class="plus scan" aria-label="scan">${I.scan}<input type="file" id="rcf" accept="image/*" capture="environment" style="display:none"></label><button class="plus" data-a="add" aria-label="add">${I.plus}</button></div></nav>`:'')+
    (S.msg&&!S.removed&&!S.jU?`<div class="toast" style="justify-content:center;padding:12px 16px"><span>✓ ${S.msg}</span></div>`:'')+
    (S.removed?`<div class="toast"><span>${T('تم مسح')} ${esc(S.removed.t.name)}</span><button data-a="undo">${T('تراجع')}</button></div>`:S.jU?`<div class="toast"><span>✓ ${T('تسجل القسط')} · ${esc(S.jU.n)}</span><button data-a="jun">${T('تراجع')}</button></div>`:'');
   if(sc==='welcome')wcheck();
@@ -994,7 +997,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797079482';
+const APPV='1797080125';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
