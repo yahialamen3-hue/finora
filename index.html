@@ -706,7 +706,7 @@ function rcParse(txt){const A='٠١٢٣٤٥٦٧٨٩',L=String(txt||'').replace(/
  let run=0,c=0;if(!k.length)L.forEach(x=>{const n=nums(x).pop();if(!n||B.test(x)||k.length)return;if(c>1&&eq(n,run)&&!/[a-zA-Zء-ي]{2}/.test(x))k=[n];else{run+=n;c++}});
  let amt=k.length?Math.max(...k):items.length>1?S:Math.max(0,...L.filter(x=>!B.test(x)).flatMap(nums).filter(n=>n%1||n<1000));
  if(items.length>1&&k.length&&!k.some(v=>eq(v,S))&&amt<Math.max(...items.map(z=>z.t)))amt=S;
- const name=(L.find(x=>/[a-zA-Zء-ي]{4}/.test(x)&&lt(x)>=.8*x.replace(/\s/g,'').length&&!K.test(x))||'').replace(/[^\wء-ي\s'&-]/g,'').trim().slice(0,30);
+ const wd=x=>x.split(/\s+/).filter(Boolean),real=x=>{const w=wd(x);return w.length<=5&&!/(.)\1\1/.test(x)&&w.filter(z=>z.length>=4).length*3>=w.length},name=(L.find(x=>/[a-zA-Zء-ي]{4}/.test(x)&&lt(x)>=.8*x.replace(/\s/g,'').length&&!K.test(x)&&real(x))||'').replace(/[^\wء-ي\s'&-]/g,'').trim().slice(0,30);
  const dm=L.join(' ').match(/(20\d\d)[\/\-.](\d{1,2})[\/\-.](\d{1,2})|(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d\d)/),tm=L.join(' ').match(/\b(\d{1,2}):(\d{2})\b/);
  let date='';if(dm){const y=dm[1]||dm[6],m=+(dm[2]||dm[5]),d=+(dm[3]||dm[4]);if(m>=1&&m<=12&&d>=1&&d<=31)date=y+'-'+pad(m)+'-'+pad(d)}if(tm&&+tm[1]<24)date=(date?date+' ':'')+pad(+tm[1])+':'+tm[2];
  return{amt:amt||0,name,items,ok:items.length>0&&eq(S,amt),date}}
@@ -970,7 +970,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797066186';
+const APPV='1797066750';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
