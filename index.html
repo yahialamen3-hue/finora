@@ -217,6 +217,8 @@ nav{background:none!important;border:0!important;box-shadow:none!important;paddi
 .np{display:flex;gap:4px;align-items:center;padding:8px 10px;border-radius:34px;background:linear-gradient(180deg,color-mix(in srgb,var(--dark) 85%,#fff),color-mix(in srgb,var(--dark) 80%,#000));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 28px rgba(0,0,0,.35)}
 nav>.cb{width:54px;height:54px;border-radius:27px;background:linear-gradient(180deg,color-mix(in srgb,var(--dark) 85%,#fff),color-mix(in srgb,var(--dark) 80%,#000));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 28px rgba(0,0,0,.35)}
 nav>.plus{width:54px;height:54px;border-radius:27px}
+nav .scan{display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:1;color:var(--dark)}
+@media(max-width:370px){nav{gap:6px!important}nav>.plus,nav>.cb{width:50px;height:50px}}
 nav button{opacity:.7}
 nav button.on{background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 nav .plus{background:linear-gradient(150deg,#fff,#d9dbd2);box-shadow:0 0 0 3px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.3)}
@@ -376,6 +378,7 @@ const I={
  up:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
  dn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
  bars:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 20V11M12 20V4M18 20v-6"/></svg>',
+ scan:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
  plus:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  eye:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  eyeoff:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.700 9.700 0 0 0 4.200-.9"/></svg>',
@@ -730,7 +733,7 @@ function binz(g,w,h,C){const r=Math.max(8,Math.round(Math.max(w,h)/40)),W=w+1,I=
  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+s}}
  for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),m=(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/((y1-y0)*(x1-x0));o[y*w+x]=g[y*w+x]<m-C?0:255}}return o}
 function skew(b,w,h){let best=0,bs=-1;const off=w+h;for(let a=-15;a<=15;a++){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),H=new Float64Array(2*off+2);for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(!b[y*w+x])H[Math.round(y*c-x*s)+off]++;let q=0;for(const v of H)q+=v*v;if(q>bs){bs=q;best=a}}return best}
-async function rcAI(file){if(!navigator.onLine||window._noAI)return null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+async function rcAI(file){if(!navigator.onLine||window._noAI)return null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
  try{const img=new Image(),src=URL.createObjectURL(file);img.src=src;await img.decode();const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(src);
   const dev=localStorage.getItem('rdv')||(localStorage.setItem('rdv',Math.random().toString(36).slice(2)),localStorage.getItem('rdv'));
   const r=await fetch(SBU.replace('/rest/v1/rpc/','/functions/v1/receipt'),{method:'POST',signal:ac.signal,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({img:cv.toDataURL('image/jpeg',.8).split(',')[1],dev})});
@@ -749,7 +752,7 @@ function renderFlow(){
   const cnt=`<div class="sub">${F.step} / ${N}</div>`;
   let body='';
   const next=a=>`<div style="margin-top:18px"><button class="big-btn" data-fa="${a}">${T('التالي')}</button></div>`;
-  if(F.step===1)body=`<div class="step">${cnt}<label class="q" for="fn">${exp?T(F.rf?'شن الاسترداد؟':'شن اسم المصروف؟'):T('شن الخدمة؟')}</label><div class="acw"><input id="fn" class="field" value="${esc(F.name)}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="gh" id="gh"></div></div><div class="sugs" id="sug"></div>${exp&&!F.rf?(F.scan?`<div class="sub" style="text-align:center;margin-top:14px">📷 ${T('قاعد يقرا الفاتورة…')}</div>`:`<label class="edit" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;font-weight:700;margin-top:14px;border:1px solid #d6d3c9">📷 ${T('صور الفاتورة')}<input type="file" id="rcf" accept="image/*" style="display:none"></label>`)+(F.amt&&F.rc?`<div class="sub" style="text-align:center;margin-top:8px">${T('المجموع في الفاتورة')}: ${f(F.amt)} ${T('د.ل')}</div>${F.items&&F.items.length?rcItems(F.items,F.ok,F.rd,1):''}`:''):''}${next('n1')}</div>`;
+  if(F.step===1)body=`<div class="step">${cnt}<label class="q" for="fn">${exp?T(F.rf?'شن الاسترداد؟':'شن اسم المصروف؟'):T('شن الخدمة؟')}</label><div class="acw"><input id="fn" class="field" value="${esc(F.name)}" autocomplete="off" autocorrect="off" spellcheck="false"><div class="gh" id="gh"></div></div><div class="sugs" id="sug"></div>${exp&&!F.rf?(F.scan?`<div class="sub" style="text-align:center;margin-top:14px">📷 ${T('قاعد يقرا الفاتورة…')}</div>`:'')+(F.amt&&F.rc?`<div class="sub" style="text-align:center;margin-top:8px">${T('المجموع في الفاتورة')}: ${f(F.amt)} ${T('د.ل')}</div>${F.items&&F.items.length?rcItems(F.items,F.ok,F.rd,1):''}`:''):''}${next('n1')}</div>`;
   const amtStep=(st,a)=>`<div class="step">${cnt}<label class="q" for="fa">${T('بكم؟')}</label><div class="amtbox"><input id="fa" inputmode="decimal" value="${esc(F.amt)}" placeholder="0"><span class="sub" style="font-size:18px">${T('د.ل')}</span></div>${next(a)}</div>`;
   if(exp){
     if(F.step===2)body=amtStep(2,'n2');
@@ -968,7 +971,7 @@ function render(){
   const view=VIEWS()[sc]();
   const nb=(k,ic,c='')=>`<button class="${c} ${sc===k?'on':''}" data-go="${k}">${ic}</button>`;
   const showNav=MAIN.includes(sc)||sc==='log';
-  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
+  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><label class="plus scan" aria-label="scan">${I.scan}<input type="file" id="rcf" accept="image/*" style="display:none"></label><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
    (S.msg&&!S.removed&&!S.jU?`<div class="toast" style="justify-content:center;padding:12px 16px"><span>✓ ${S.msg}</span></div>`:'')+
    (S.removed?`<div class="toast"><span>${T('تم مسح')} ${esc(S.removed.t.name)}</span><button data-a="undo">${T('تراجع')}</button></div>`:S.jU?`<div class="toast"><span>✓ ${T('تسجل القسط')} · ${esc(S.jU.n)}</span><button data-a="jun">${T('تراجع')}</button></div>`:'');
   if(sc==='welcome')wcheck();
@@ -991,7 +994,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797070000';
+const APPV='1797079482';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
@@ -1016,7 +1019,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='imm'){S.imM=t.value;return}
-  if(t.id==='rcf'){const i=$('fn');if(i&&F)F.name=i.value;rcScan(t.files[0]);t.value='';return}
+  if(t.id==='rcf'){const fl=t.files[0];t.value='';if(!fl)return;openFlow('exp');rcScan(fl);return}
   if(t.id==='rs'){const fl=t.files[0];if(fl){fl.text().then(x=>{try{const o=JSON.parse(x.replace(/^\ufeff/,''));if(o&&o.tx){D=Object.assign(D,o);save();render();alert(T('تم الاسترجاع'))}}catch(e){}})}return}
   if(t.id==='exs'){if(S.exP==='year')S.exY=+t.value;else S.exM=t.value;render();return}
   if(t.id==='fd'&&F){const d=new Date(t.value+'T12:00:00');if(!isNaN(d))F.date=+d}

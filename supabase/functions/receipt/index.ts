@@ -5,7 +5,8 @@
 const ORIGINS = ["https://yahialamen3-hue.github.io"];
 const MAX_B64 = 1_500_000; // ~1.1 MB image
 const PER_HOUR = 30; // per device, per running instance
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]; // second one if the first is out of free quota
+// model, thinking level, time limit (ms). Total stays under the app's 25s limit.
+const MODELS: [string, string, number][] = [["gemini-3.8-flash", "low", 14_000], ["gemini-3.5-flash-lite", "minimal", 8_000]];
 const KEY = Deno.env.get("GEMINI_API_KEY") || "";
 const hits = new Map<string, number[]>();
 
@@ -57,15 +58,15 @@ function clean(j: any) {
   };
 }
 
-async function ask(model: string, img: string) {
+async function ask(model: string, level: string, ms: number, img: string) {
   return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: img } }, { text: PROMPT }] }],
-      generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 },
+      generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0, thinkingConfig: { thinkingLevel: level } },
     }),
-    signal: AbortSignal.timeout(18_000),
+    signal: AbortSignal.timeout(ms),
   });
 }
 
@@ -87,21 +88,18 @@ Deno.serve(async (req) => {
   if (list.length >= PER_HOUR) return out(429, { error: "too many" });
   list.push(now); hits.set(dev, list);
 
-  try {
-    for (const model of MODELS) {
-      const r = await ask(model, img);
-      if (r.status === 429 || r.status === 404 || r.status >= 500) { console.error(model, r.status); continue; }
-      if (!r.ok) { console.error(model, r.status, await r.text()); return out(502, { error: "ai failed" }); }
+  for (const [model, level, ms] of MODELS) {
+    let r: Response;
+    try { r = await ask(model, level, ms, img); } catch (e) { console.error(model, e); continue; }
+    if (!r.ok) { console.error(model, r.status, (await r.text()).slice(0, 300)); continue; }
+    try {
       const j = await r.json();
       if (j?.promptFeedback?.blockReason) return out(422, { error: "blocked" });
       // deno-lint-ignore no-explicit-any
       const txt = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("");
-      if (!txt) return out(422, { error: "empty" });
+      if (!txt) { console.error(model, "empty"); continue; }
       return out(200, clean(JSON.parse(txt)));
-    }
-    return out(429, { error: "quota" });
-  } catch (e) {
-    console.error(e);
-    return out(502, { error: "ai failed" });
+    } catch (e) { console.error(model, e); continue; }
   }
+  return out(502, { error: "ai failed" });
 });
