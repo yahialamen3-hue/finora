@@ -697,29 +697,43 @@ function rcParse(txt){const A='٠١٢٣٤٥٦٧٨٩',L=String(txt||'').replace(/
  K=/(جموع|جمالي|القيمة|الصافي|المطلوب|للدفع|total|grand|amount\s*due|net)/i,B=/(sub|فرعي|cash|نقد|change|باقي|باقى|لاقي|tax|vat|ضريب|discount|خصم|paid|مدفوع|tel|هاتف|phone|qty|كمي)/i,
  AR=/[ء-ي]/,LT=/[a-zA-Zء-ي]/g,lt=x=>(x.match(LT)||[]).length,eq=(a,b)=>Math.abs(a-b)<.011;
  let k=[],ki=L.length;L.forEach((x,i)=>{if(K.test(x)&&!B.test(x)){ki=Math.min(ki,i);let n=nums(x);if(!n.length&&L[i+1])n=nums(L[i+1]);k=k.concat(n)}});
- const items=[];L.slice(0,ki).forEach(x=>{if(B.test(x)||K.test(x)||DT.test(x)&&!(DT.lastIndex=0)||lt(x)<2)return;DT.lastIndex=0;const n=nums(x);if(!n.length||n.length<2&&!/\d[.,]\d/.test(x))return;let q,p,t;
+ let items=[],pv=0;L.slice(0,ki).forEach(x=>{const was=pv;pv=0;if(B.test(x)||K.test(x)||DT.test(x)&&!(DT.lastIndex=0)||lt(x)<2)return;DT.lastIndex=0;const n=nums(x);
+  if(!n.length&&was&&!/\d/.test(x)){const w=x.replace(/[^ء-ي\s]/g,' ').split(/\s+/).filter(Boolean);if(w.length&&w.length<=3&&w.every(z=>z.length>=3)&&!/(.)\1\1/.test(x)){const it=items[items.length-1];it.n=(it.n+' '+w.join(' ')).slice(0,40)}return}
+  if(!n.length||n.length<2&&!/\d[.,]\d/.test(x))return;let q,p,t;pv=1;
   for(const a of n)for(const b of n)for(const c of n)if(a!==b||n.filter(v=>v===a).length>1)if(c>=a&&c>=b&&a===Math.round(a)&&a<=50&&eq(a*b,c)&&!(t>=c)&&n.indexOf(c)!==n.indexOf(a)&&n.indexOf(c)!==n.indexOf(b)){q=a===Math.round(a)&&b===Math.round(b)?Math.min(a,b):a;p=c/q;t=c}
-  if(t==null){t=Math.max(...n);const r=n.filter((v,i)=>i!==n.indexOf(t)&&v===Math.round(v)&&v<=50&&v<t);q=r.length?Math.min(...r):1;p=+(t/q).toFixed(3)}
+  if(t==null){t=Math.max(...n);const r=n.filter((v,i)=>i!==n.indexOf(t)&&v===Math.round(v)&&v<=50&&v<t);q=r.length&&n.filter(v=>eq(v,t)).length<2?Math.min(...r):1;p=+(t/q).toFixed(3)}
   let w=x.replace(/[^\wء-ي\s]/g,' ').split(/\s+/).filter(z=>z&&!/\d/.test(z)&&z.length>1);if(w.some(z=>AR.test(z)))w=w.filter(z=>AR.test(z));
   items.push({n:w.join(' ').slice(0,30)||'؟',q,p,t})});
- const S=+items.reduce((a,b)=>a+b.t,0).toFixed(3);
+ let S=+items.reduce((a,b)=>a+b.t,0).toFixed(3);
  let run=0,c=0;if(!k.length)L.forEach(x=>{const n=nums(x).pop();if(!n||B.test(x)||k.length)return;if(c>1&&eq(n,run)&&!/[a-zA-Zء-ي]{2}/.test(x))k=[n];else{run+=n;c++}});
  let amt=k.length?Math.max(...k):items.length>1?S:Math.max(0,...L.filter(x=>!B.test(x)).flatMap(nums).filter(n=>n%1||n<1000));
+ if(k.length&&items.length>1&&items.length<=10&&!eq(S,amt)){let bm=0,bc=0;for(let m=1;m<1<<items.length;m++){let s=0,c=0;items.forEach((z,i)=>{if(m>>i&1){s+=z.t;c++}});if(eq(s,amt)&&c>bc){bc=c;bm=m}}if(bc){items=items.filter((z,i)=>bm>>i&1);S=amt}}
  if(items.length>1&&k.length&&!k.some(v=>eq(v,S))&&amt<Math.max(...items.map(z=>z.t)))amt=S;
- const wd=x=>x.split(/\s+/).filter(Boolean),real=x=>{const w=wd(x);return w.length<=5&&!/(.)\1\1/.test(x)&&w.filter(z=>z.length>=4).length*3>=w.length},name=(L.find(x=>/[a-zA-Zء-ي]{4}/.test(x)&&lt(x)>=.8*x.replace(/\s/g,'').length&&!K.test(x)&&real(x))||'').replace(/[^\wء-ي\s'&-]/g,'').trim().slice(0,30);
+ const wd=x=>x.split(/\s+/).filter(Boolean),real=x=>{const w=wd(x);return w.length<=5&&!/(.)\1\1/.test(x)&&w.filter(z=>z.length>=4).length*3>=w.length},lat=L.slice(0,8).map(x=>[x,x.replace(/[^a-zA-Z\s]/g,' ').trim()]).find(([x,y])=>!AR.test(x)&&/[a-zA-Z]{4}/.test(y)&&wd(y).length<=3&&y.replace(/\s/g,'').length>=.8*x.replace(/\s/g,'').length),name=lat?wd(lat[1]).join(' '):(L.find(x=>/[a-zA-Zء-ي]{4}/.test(x)&&lt(x)>=.8*x.replace(/\s/g,'').length&&!K.test(x)&&real(x))||'').replace(/[^\wء-ي\s'&-]/g,'').trim().slice(0,30);
  const dm=L.join(' ').match(/(20\d\d)[\/\-.](\d{1,2})[\/\-.](\d{1,2})|(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d\d)/),tm=L.join(' ').match(/\b(\d{1,2}):(\d{2})\b/);
  let date='';if(dm){const y=dm[1]||dm[6],m=+(dm[2]||dm[5]),d=+(dm[3]||dm[4]);if(m>=1&&m<=12&&d>=1&&d<=31)date=y+'-'+pad(m)+'-'+pad(d)}if(tm&&+tm[1]<24)date=(date?date+' ':'')+pad(+tm[1])+':'+tm[2];
- return{amt:amt||0,name,items,ok:items.length>0&&eq(S,amt),date}}
+ return{amt:amt||0,name,items,ok:items.length>0&&eq(S,amt)&&(k.length>0||items.length>1),date,kw:k.length>0}}
 function rcItems(it,ok,rd,ed){return `<div style="font-size:13px;margin-top:8px;text-align:start">${rd?`<div class="sub">🧾 ${esc(rd)}</div>`:''}${it.map((z,i)=>`<div style="display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)">${ed?`<input data-rci="${i}" value="${esc(z.n)}" style="flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;padding:0;outline:0">`:`<span style="flex:1">${esc(z.n)}</span>`}<span class="sub" dir="ltr">${z.q>1?z.q+'×'+f(z.p)+' = ':''}${f(z.t)}</span></div>`).join('')}${ok?'':`<div class="sub" style="font-size:12px;margin-top:4px">${T('التفاصيل ممكن فيها غلط، المجموع هو اللي يتسجل')}</div>`}</div>`}
-async function ocrRun(file,mx){const u=p=>new URL('ocr/'+p,location.href).href;
+async function ocrRun(file,mx,bin){const u=p=>new URL('ocr/'+p,location.href).href;
  if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u('tesseract.min.js');sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
  if(!window._ocw)window._ocw=Tesseract.createWorker(['ara','eng'],1,{workerPath:u('worker.min.js'),corePath:u(''),langPath:u('').replace(/\/$/,''),workerBlobURL:false,gzip:true});
  const w=await window._ocw,img=new Image(),src=URL.createObjectURL(file);img.src=src;await img.decode();
- const sc=Math.min(1,(mx||1600)/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);
- const cx=cv.getContext('2d');cx.filter='grayscale(1) contrast(1.3)';cx.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(src);
- return (await w.recognize(cv)).data.text}
+ const sc=Math.min(1,(mx||1600)/Math.max(img.naturalWidth,img.naturalHeight));let cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);
+ const cx=cv.getContext('2d');cx.filter='grayscale(1) contrast(1.3)';cx.drawImage(img,0,0,cv.width,cv.height);
+ if(bin){const sm=document.createElement('canvas'),k=Math.min(1,800/Math.max(cv.width,cv.height));sm.width=Math.round(cv.width*k);sm.height=Math.round(cv.height*k);sm.getContext('2d').drawImage(cv,0,0,sm.width,sm.height);
+  const a=skew(binz(grayOf(sm),sm.width,sm.height,20),sm.width,sm.height)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),W=Math.round(cv.width*c+cv.height*s),H=Math.round(cv.width*s+cv.height*c),rv=document.createElement('canvas');rv.width=W;rv.height=H;
+  const rx=rv.getContext('2d');rx.fillStyle='#fff';rx.fillRect(0,0,W,H);rx.translate(W/2,H/2);rx.rotate(-a);rx.drawImage(cv,-cv.width/2,-cv.height/2);
+  const id=rx.getImageData(0,0,W,H),b=binz(grayOf(rv,id),W,H,15);for(let i=0;i<b.length;i++)id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=b[i];rx.putImageData(id,0,0);cv=rv}
+ URL.revokeObjectURL(src);return (await w.recognize(cv)).data.text}
+function grayOf(cv,id){id=id||cv.getContext('2d').getImageData(0,0,cv.width,cv.height);const d=id.data,g=new Uint8Array(d.length/4);for(let i=0;i<g.length;i++)g[i]=.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2];return g}
+function binz(g,w,h,C){const r=Math.max(8,Math.round(Math.max(w,h)/40)),W=w+1,I=new Float64Array(W*(h+1)),o=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+s}}
+ for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),m=(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/((y1-y0)*(x1-x0));o[y*w+x]=g[y*w+x]<m-C?0:255}}return o}
+function skew(b,w,h){let best=0,bs=-1;const off=w+h;for(let a=-15;a<=15;a++){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),H=new Float64Array(2*off+2);for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(!b[y*w+x])H[Math.round(y*c-x*s)+off]++;let q=0;for(const v of H)q+=v*v;if(q>bs){bs=q;best=a}}return best}
 async function rcScan(file){if(!file||!F)return;F.scan=1;renderFlow();let r={amt:0,name:''};
- try{r=rcParse(await ocrRun(file));if(!r.ok&&r.items.length){const r2=rcParse(await ocrRun(file,1200));if(r2.ok&&r2.items.length>=r.items.length)r=r2}}catch(e){window._ocw=null;F.scan=0;renderFlow();note(T(navigator.onLine?'ما قدرتش نقرا الفاتورة، جرب مرة ثانية':'أول مرة لازم نت باش تتحمل القراءة'));return}
+ try{const sc=x=>(x.ok?8:0)+(x.kw?4:0)+(x.name?2:0)+(x.amt?2:0)+Math.min(x.items.length,4)/2,all=[];
+  for(const [m,b] of [[1600,0],[2000,1],[1200,0]]){const x=rcParse(await ocrRun(file,m,b));all.push(x);if(sc(x)>=16)break}
+  r=all.reduce((a,b)=>sc(b)>sc(a)?b:a);r.name=r.name||(all.find(x=>x.name)||{}).name||'';r.date=r.date||(all.find(x=>x.date)||{}).date||''}catch(e){window._ocw=null;F.scan=0;renderFlow();note(T(navigator.onLine?'ما قدرتش نقرا الفاتورة، جرب مرة ثانية':'أول مرة لازم نت باش تتحمل القراءة'));return}
  F.scan=0;if(r.amt){F.amt=r.amt;F.rc=1;F.items=r.items;F.ok=r.ok;F.rd=r.date;const i=$('fn');if(r.name&&!(i&&i.value.trim()))F.name=r.name;else if(i)F.name=i.value}
  renderFlow();note(r.amt?T('لقيت المجموع، شوفه وكمل'):T('ما لقيت المجموع في الفاتورة، دخله بيدك'))}
 function renderFlow(){
@@ -970,7 +984,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797066750';
+const APPV='1797067235';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
