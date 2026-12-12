@@ -403,7 +403,7 @@ function welcome(){
 }
 function home(){
   const m=month(new Date()),all=(+D.cash||0)+(+D.card||0);
-  const nd=S.rd||7,r0=+addD(day0(new Date()),1-nd),rt=t=>t.kind==='svc'?(t.dt||t.at):t.at,sd=D.k2&&D.salaryOn?[...Array(nd).keys()].map(i=>addD(day0(new Date()),-i)).filter(x=>{const w=x.getDay(),ks=mkey(x)+'-'+pad(x.getDate());return w!==5&&w!==6&&!(D.abs||[]).includes(ks)&&!(D.lst&&mkey(x)<D.lst)}).map(x=>({kind:'rcv',name:D.sname||T('المرتب'),amt:+D.rate||0,pay:'cash',at:+x+8*36e5})).filter(t=>t.at<=Date.now()):[],all0=[...D.tx.filter(t=>t.done!==false),...(D.rl||[]).filter(t=>!(D.k2&&String(t.key).startsWith('sal:'))),...sd].sort((a,b)=>rt(b)-rt(a)),more=all0.some(t=>rt(t)<r0),rec=all0.filter(t=>rt(t)>=r0);
+  const nd=S.rd||3,r0=+addD(day0(new Date()),1-nd),rt=t=>t.kind==='svc'?(t.dt||t.at):t.at,sd=D.k2&&D.salaryOn?[...Array(nd).keys()].map(i=>addD(day0(new Date()),-i)).filter(x=>{const w=x.getDay(),ks=mkey(x)+'-'+pad(x.getDate());return w!==5&&w!==6&&!(D.abs||[]).includes(ks)&&!(D.lst&&mkey(x)<D.lst)}).map(x=>({kind:'rcv',name:D.sname||T('المرتب'),amt:+D.rate||0,pay:'cash',at:+x+8*36e5})).filter(t=>t.at<=Date.now()):[],all0=[...D.tx.filter(t=>t.done!==false),...(D.rl||[]).filter(t=>!(D.k2&&String(t.key).startsWith('sal:'))),...sd].sort((a,b)=>rt(b)-rt(a)),more=all0.some(t=>rt(t)<r0),rec=all0.filter(t=>rt(t)>=r0);
   const tot=m.inc||1,a1=m.fixT/tot*100,a2=a1+m.work/tot*100;
   const nm=first();
   return `<div class="hhb a-up"><div><h1 style="font-size:26px">${T('أهلاً')}${nm?' '+esc(nm):''}</h1><div style="font-size:14px;color:var(--mute);margin-top:2px">${(()=>{const o=occ();return o?`${o.i} ${en()?o.e:o.t}`:'Finora'})()} · ${nowLbl()}</div></div>
@@ -936,12 +936,12 @@ function gotFx(R,amt){const b=document.createElement('div');b.className='fxb';b.
  if(!amt)return;const tg=document.querySelector('nav [data-go="home"]'),T2=tg?tg.getBoundingClientRect():{left:innerWidth/2,top:20,width:0,height:0},c=document.createElement('div');c.className='coin';c.textContent='+'+amt;const sx=Math.max(8,R.left-80);c.style.left=sx+'px';c.style.top=R.top+'px';document.body.appendChild(c);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${T2.left+T2.width/2-sx-20}px,${T2.top-R.top}px) scale(.5)`;c.style.opacity='0'}));setTimeout(()=>c.remove(),900)}
 function reveal(){if(!('IntersectionObserver' in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rvon');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('#app .card:not(.a-up),#app .hero:not(.a-up),#app .tile').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*60+'ms';io.observe(el)})}
-function go(sc){S.screen=sc;S.recent=false;S.rd=7;S.det=false;S.openId=null;S.filter='all';S.logOpen=null;S.so=false;S.sh=false;if(sc!=='home'){S.gOpen=false;S.jOpen=false}$('layer').innerHTML='';render();window.scrollTo(0,0);if(S.imY!=null&&sc===S.imFrom&&S.prev==='import'){window.scrollTo(0,S.imY);S.imY=null}S.prev=sc;if(sc==='home')countUp();reveal();const ap=$('app');ap.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>ap.classList.remove('anim'),700)}
+function go(sc){S.screen=sc;S.recent=false;S.rd=3;S.det=false;S.openId=null;S.filter='all';S.logOpen=null;S.so=false;S.sh=false;if(sc!=='home'){S.gOpen=false;S.jOpen=false}$('layer').innerHTML='';render();window.scrollTo(0,0);if(S.imY!=null&&sc===S.imFrom&&S.prev==='import'){window.scrollTo(0,S.imY);S.imY=null}S.prev=sc;if(sc==='home')countUp();reveal();const ap=$('app');ap.classList.add('anim');clearTimeout(window._an);window._an=setTimeout(()=>ap.classList.remove('anim'),700)}
 const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e){return[]}};
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797060579';
+const APPV='1797061394';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
@@ -1077,7 +1077,7 @@ document.addEventListener('click',e=>{
   else if(a==='add')chooser();
   else if(a==='calcNet')calcSheet('net');
   else if(a==='det'){S.det=!S.det;render()}
-  else if(a==='rmore'){S.rd=(S.rd||7)+7;render()}
+  else if(a==='rmore'){S.rd=(S.rd||3)+7;render()}
   else if(a==='calcAll')calcSheet('all');
   else if(a==='bal')balSheet(ds.w);
   else if(a==='balsave'){D[$('b1').dataset.k2]=numv($('b1').value);save();$('layer').innerHTML='';render()}
