@@ -1,36 +1,31 @@
 // Finora receipt reader: photo (base64 JPEG) -> {shop,date,time,total,items}
-// Key: Supabase secret ANTHROPIC_API_KEY (never in this repo).
+// Uses the Gemini API (free tier). Key: Supabase secret GEMINI_API_KEY (never in this repo).
 // Deploy: supabase functions deploy receipt --no-verify-jwt
-import Anthropic from "npm:@anthropic-ai/sdk";
 
 const ORIGINS = ["https://yahialamen3-hue.github.io"];
 const MAX_B64 = 1_500_000; // ~1.1 MB image
 const PER_HOUR = 30; // per device, per running instance
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]; // second one if the first is out of free quota
+const KEY = Deno.env.get("GEMINI_API_KEY") || "";
 const hits = new Map<string, number[]>();
 
-const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
-
+const NUM = { type: "NUMBER" }, STR = { type: "STRING" };
 const schema = {
-  type: "object",
-  additionalProperties: false,
+  type: "OBJECT",
   required: ["shop", "date", "time", "total", "items"],
+  propertyOrdering: ["shop", "date", "time", "total", "items"],
   properties: {
-    shop: { type: "string" },
-    date: { type: "string", description: "YYYY-MM-DD or empty" },
-    time: { type: "string", description: "HH:MM or empty" },
-    total: { type: "number", description: "amount paid, 0 if not found" },
+    shop: STR,
+    date: { type: "STRING", description: "YYYY-MM-DD or empty" },
+    time: { type: "STRING", description: "HH:MM or empty" },
+    total: { type: "NUMBER", description: "amount paid, 0 if not found" },
     items: {
-      type: "array",
+      type: "ARRAY",
       items: {
-        type: "object",
-        additionalProperties: false,
+        type: "OBJECT",
         required: ["n", "q", "p", "t"],
-        properties: {
-          n: { type: "string" },
-          q: { type: "number" },
-          p: { type: "number" },
-          t: { type: "number" },
-        },
+        propertyOrdering: ["n", "q", "p", "t"],
+        properties: { n: STR, q: NUM, p: NUM, t: NUM },
       },
     },
   },
@@ -50,12 +45,37 @@ function cors(origin: string | null) {
   };
 }
 
+// deno-lint-ignore no-explicit-any
+function clean(j: any) {
+  const n = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
+  const s = (v: unknown) => String(v ?? "").slice(0, 80);
+  const items = Array.isArray(j?.items) ? j.items.slice(0, 60) : [];
+  return {
+    shop: s(j?.shop), date: s(j?.date), time: s(j?.time), total: n(j?.total),
+    // deno-lint-ignore no-explicit-any
+    items: items.map((x: any) => ({ n: s(x?.n), q: n(x?.q), p: n(x?.p), t: n(x?.t) })),
+  };
+}
+
+async function ask(model: string, img: string) {
+  return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: img } }, { text: PROMPT }] }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 },
+    }),
+    signal: AbortSignal.timeout(18_000),
+  });
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const h = { ...cors(origin), "Content-Type": "application/json" };
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
   const out = (s: number, b: unknown) => new Response(JSON.stringify(b), { status: s, headers: h });
   if (req.method !== "POST" || !origin || !ORIGINS.includes(origin)) return out(403, { error: "forbidden" });
+  if (!KEY) return out(503, { error: "no key" });
 
   let body: { img?: string; dev?: string };
   try { body = await req.json(); } catch { return out(400, { error: "bad json" }); }
@@ -68,23 +88,18 @@ Deno.serve(async (req) => {
   list.push(now); hits.set(dev, list);
 
   try {
-    const r = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema } },
-      messages: [{
-        role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type: "image/jpeg", data: img } },
-          { type: "text", text: PROMPT },
-        ],
-      }],
-    } as any);
-    if (r.stop_reason === "refusal") return out(422, { error: "refused" });
-    const txt = r.content.find((b: any) => b.type === "text") as any;
-    return out(200, JSON.parse(txt?.text || "{}"));
+    for (const model of MODELS) {
+      const r = await ask(model, img);
+      if (r.status === 429 || r.status === 404 || r.status >= 500) { console.error(model, r.status); continue; }
+      if (!r.ok) { console.error(model, r.status, await r.text()); return out(502, { error: "ai failed" }); }
+      const j = await r.json();
+      if (j?.promptFeedback?.blockReason) return out(422, { error: "blocked" });
+      // deno-lint-ignore no-explicit-any
+      const txt = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("");
+      if (!txt) return out(422, { error: "empty" });
+      return out(200, clean(JSON.parse(txt)));
+    }
+    return out(429, { error: "quota" });
   } catch (e) {
     console.error(e);
     return out(502, { error: "ai failed" });
