@@ -5,8 +5,9 @@
 const ORIGINS = ["https://yahialamen3-hue.github.io"];
 const MAX_B64 = 1_500_000; // ~1.1 MB image
 const PER_HOUR = 30; // per device, per running instance
+// Fast model first; the stronger one only when the fast reading doesn't check out.
 // model, thinking level, time limit (ms). Total stays under the app's 25s limit.
-const MODELS: [string, string, number][] = [["gemini-3.8-flash", "low", 14_000], ["gemini-3.5-flash-lite", "minimal", 8_000]];
+const MODELS: [string, string, number][] = [["gemini-3.5-flash-lite", "minimal", 8_000], ["gemini-3.8-flash", "low", 14_000]];
 const KEY = Deno.env.get("GEMINI_API_KEY") || "";
 const hits = new Map<string, number[]>();
 
@@ -88,6 +89,11 @@ Deno.serve(async (req) => {
   if (list.length >= PER_HOUR) return out(429, { error: "too many" });
   list.push(now); hits.set(dev, list);
 
+  // a reading is good when there is a total and the items (if any) add up to it
+  // deno-lint-ignore no-explicit-any
+  const good = (c: any) => c.total > 0 && (!c.items.length || Math.abs(c.items.reduce((a: number, x: any) => a + x.t, 0) - c.total) < 0.011);
+  // deno-lint-ignore no-explicit-any
+  let best: any = null;
   for (const [model, level, ms] of MODELS) {
     let r: Response;
     try { r = await ask(model, level, ms, img); } catch (e) { console.error(model, e); continue; }
@@ -98,8 +104,10 @@ Deno.serve(async (req) => {
       // deno-lint-ignore no-explicit-any
       const txt = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("");
       if (!txt) { console.error(model, "empty"); continue; }
-      return out(200, clean(JSON.parse(txt)));
+      const c = clean(JSON.parse(txt));
+      if (good(c)) return out(200, c);
+      if (c.total > 0 || !best) best = c; // the later, stronger reading wins
     } catch (e) { console.error(model, e); continue; }
   }
-  return out(502, { error: "ai failed" });
+  return best ? out(200, best) : out(502, { error: "ai failed" });
 });
