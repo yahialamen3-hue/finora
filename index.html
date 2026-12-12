@@ -730,10 +730,17 @@ function binz(g,w,h,C){const r=Math.max(8,Math.round(Math.max(w,h)/40)),W=w+1,I=
  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+s}}
  for(let y=0;y<h;y++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),m=(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/((y1-y0)*(x1-x0));o[y*w+x]=g[y*w+x]<m-C?0:255}}return o}
 function skew(b,w,h){let best=0,bs=-1;const off=w+h;for(let a=-15;a<=15;a++){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),H=new Float64Array(2*off+2);for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(!b[y*w+x])H[Math.round(y*c-x*s)+off]++;let q=0;for(const v of H)q+=v*v;if(q>bs){bs=q;best=a}}return best}
+async function rcAI(file){if(!navigator.onLine||window._noAI)return null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+ try{const img=new Image(),src=URL.createObjectURL(file);img.src=src;await img.decode();const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(src);
+  const dev=localStorage.getItem('rdv')||(localStorage.setItem('rdv',Math.random().toString(36).slice(2)),localStorage.getItem('rdv'));
+  const r=await fetch(SBU.replace('/rest/v1/rpc/','/functions/v1/receipt'),{method:'POST',signal:ac.signal,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({img:cv.toDataURL('image/jpeg',.8).split(',')[1],dev})});
+  if(r.status===404){window._noAI=1;return null}if(!r.ok)return null;return rcFromAI(await r.json())}catch(e){return null}finally{clearTimeout(tm)}}
+function rcFromAI(j){const t=+(j&&j.total)||0;if(!t)return null;const items=(j.items||[]).filter(z=>z&&z.n&&+z.t>0).map(z=>({n:String(z.n).slice(0,40),q:+z.q||1,p:+z.p||+z.t,t:+z.t})),S=items.reduce((a,b)=>a+b.t,0);
+ return{amt:t,name:String(j.shop||'').trim().slice(0,30),items,ok:items.length>0&&Math.abs(S-t)<.011,date:[j.date,j.time].filter(Boolean).join(' ')}}
 async function rcScan(file){if(!file||!F)return;F.scan=1;renderFlow();let r={amt:0,name:''};
- try{const sc=x=>(x.ok?8:0)+(x.kw?4:0)+(x.name?2:0)+(x.amt?2:0)+Math.min(x.items.length,4)/2,all=[];
+try{r=await rcAI(file);if(!r){const sc=x=>(x.ok?8:0)+(x.kw?4:0)+(x.name?2:0)+(x.amt?2:0)+Math.min(x.items.length,4)/2,all=[];
   for(const [m,b] of [[1600,0],[2000,1],[1200,0]]){const x=rcParse(await ocrRun(file,m,b));all.push(x);if(sc(x)>=16)break}
-  r=all.reduce((a,b)=>sc(b)>sc(a)?b:a);r.name=r.name||(all.find(x=>x.name)||{}).name||'';r.date=r.date||(all.find(x=>x.date)||{}).date||''}catch(e){window._ocw=null;F.scan=0;renderFlow();note(T(navigator.onLine?'ما قدرتش نقرا الفاتورة، جرب مرة ثانية':'أول مرة لازم نت باش تتحمل القراءة'));return}
+  r=all.reduce((a,b)=>sc(b)>sc(a)?b:a);r.name=r.name||(all.find(x=>x.name)||{}).name||'';r.date=r.date||(all.find(x=>x.date)||{}).date||''}}catch(e){window._ocw=null;F.scan=0;renderFlow();note(T(navigator.onLine?'ما قدرتش نقرا الفاتورة، جرب مرة ثانية':'أول مرة لازم نت باش تتحمل القراءة'));return}
  F.scan=0;if(r.amt){F.amt=r.amt;F.rc=1;F.items=r.items;F.ok=r.ok;F.rd=r.date;const i=$('fn');if(r.name&&!(i&&i.value.trim()))F.name=r.name;else if(i)F.name=i.value}
  renderFlow();note(r.amt?T('لقيت المجموع، شوفه وكمل'):T('ما لقيت المجموع في الفاتورة، دخله بيدك'))}
 function renderFlow(){
@@ -984,7 +991,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797067235';
+const APPV='1797067884';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
