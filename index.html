@@ -234,6 +234,24 @@ html:has(.hh){background:var(--dark)}body{min-height:100vh;background:var(--bg)}
 #nt i{font-style:normal;width:36px;height:36px;border-radius:10px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 #nt b{display:block;font-size:13px;color:#555}#nt span{display:block;font-size:15px;color:#1f2620;line-height:1.35}
 @keyframes ntin{from{transform:translateY(-130%)}to{transform:none}}@keyframes ntout{to{transform:translateY(-130%);opacity:0}}
+
+@media (min-width:1000px){
+body{padding-bottom:40px}
+#app{max-width:1280px;margin:0 auto;padding-inline-start:110px;padding-inline-end:24px}
+[dir=rtl] nav{left:auto;right:24px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}
+[dir=ltr] nav{left:24px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}
+nav .np{flex-direction:column}
+.wrap{max-width:760px}
+#app.sc-home{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);column-gap:28px;align-items:start}
+.sc-home>.hhb,.sc-home>.rzw{grid-column:1/-1;grid-row:1}
+.sc-home>.petz{grid-column:1;grid-row:2}
+.sc-home>.bank{grid-column:1;grid-row:3;margin-inline:0}
+.sc-home>.wrap{grid-column:2;grid-row:2/span 3;max-width:none;width:100%;margin:0;padding-top:12px}
+.sheet{align-items:center;justify-content:center}
+.sheet>div{max-width:560px;border-radius:24px}
+.flow{padding-inline:max(20px,calc(50% - 300px))}
+.toast{left:max(18px,calc(50% - 220px));right:max(18px,calc(50% - 220px));bottom:28px}
+}
 </style>
 </head>
 <body>
@@ -1032,7 +1050,7 @@ function render(){
   const view=VIEWS()[sc]();
   const nb=(k,ic,c='')=>`<button class="${c} ${sc===k?'on':''}" data-go="${k}">${ic}</button>`;
   const showNav=MAIN.includes(sc)||sc==='log';
-  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
+  $('app').className='sc-'+sc;$('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
    (S.msg&&!S.removed&&!S.jU?`<div class="toast" style="justify-content:center;padding:12px 16px"><span>✓ ${S.msg}</span></div>`:'')+
    (S.removed?`<div class="toast"><span>${T('تم مسح')} ${esc(S.removed.t.name)}</span><button data-a="undo">${T('تراجع')}</button></div>`:S.jU?`<div class="toast"><span>✓ ${T('تسجل القسط')} · ${esc(S.jU.n)}</span><button data-a="jun">${T('تراجع')}</button></div>`:'');
   if(sc==='welcome')wcheck();
@@ -1055,7 +1073,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797131300';
+const APPV='1797132400';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
