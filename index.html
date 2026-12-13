@@ -224,6 +224,9 @@ nav .cb{opacity:1}
 nav button.on{background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 nav .plus{background:linear-gradient(150deg,#fff,#d9dbd2);box-shadow:0 0 0 3px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.3)}
 nav svg{stroke-width:2.2}
+nav .phs .zz{display:none}nav .phs.in .zz{display:inline}nav .phs.in .dr{fill:currentColor;fill-opacity:.35}html.night nav .phs.in .dr{fill:#f6c453;fill-opacity:1;stroke:#f6c453}html.night nav .phs.in{opacity:1}
+.petz.bye{transition:transform .45s ease-in,opacity .45s;transform:translateY(40px) scale(.4);opacity:0}.petz.hi{animation:phi .5s cubic-bezier(.3,1.4,.5,1)}@keyframes phi{from{transform:translateY(40px) scale(.4);opacity:0}}
+@media (max-width:360px){nav{gap:6px!important}.np{padding:6px 8px!important}.np button{width:42px;height:42px}}
 #sp{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:99;background:#2e3a2f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:spo .45s ease 1s forwards;pointer-events:none}#sp b{font-size:60px;color:#f3f1ea;letter-spacing:1px;animation:spi .7s cubic-bezier(.2,.8,.2,1) both}#sp i{width:130px;height:130px;border-radius:40px;background:linear-gradient(135deg,#7fa882,#3d5a3f);animation:spi .6s cubic-bezier(.2,.8,.2,1) both}@keyframes spi{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}@keyframes spo{to{opacity:0;visibility:hidden}}
 html:has(.hh){background:var(--dark)}body{min-height:100vh;background:var(--bg)}body:has(.hh)::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--dark);z-index:60}
 .fxc .row{border-bottom:1px solid rgba(243,241,234,.14);padding:12px 0}.fxc .row:last-child{border-bottom:0}.fxc .row b{font-size:20px}.fxc .row.off{opacity:.5}.fxc .ck{border-color:rgba(243,241,234,.5)}.fxc .ck.on{background:#f3f1ea;color:#2e3a2f}
@@ -377,6 +380,7 @@ function month(d){
 }
 const hv=v=>S.sh?f(v):'•••••';
 const I={
+ phs:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10.5L5.5 3.5L9.5 7.5h5L18.5 3.5L20 10.5V20z"/><path class="dr" d="M9.5 20v-3.5a2.5 2.5 0 0 1 5 0V20z"/><path class="zz" d="M10.5 9.3h3l-3 2.6h3" stroke-width="1.5"/></svg>',
  home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
  up:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
  dn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
@@ -1015,7 +1019,7 @@ function render(){
   const view=VIEWS()[sc]();
   const nb=(k,ic,c='')=>`<button class="${c} ${sc===k?'on':''}" data-go="${k}">${ic}</button>`;
   const showNav=MAIN.includes(sc)||sc==='log';
-  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
+  $('app').innerHTML=view+(showNav?`<nav>${nb('summary',I.bars,'cb')}<div class="np">${petOK()?`<button class="phs${petOn()?'':' in'}" data-a="phs" aria-label="cat house">${I.phs}</button>`:''}${nb('income',I.up)}${nb('home',I.home)}${nb('spend',I.dn)}</div><button class="plus" data-a="add" aria-label="add">${I.plus}</button></nav>`:'')+
    (S.msg&&!S.removed&&!S.jU?`<div class="toast" style="justify-content:center;padding:12px 16px"><span>✓ ${S.msg}</span></div>`:'')+
    (S.removed?`<div class="toast"><span>${T('تم مسح')} ${esc(S.removed.t.name)}</span><button data-a="undo">${T('تراجع')}</button></div>`:S.jU?`<div class="toast"><span>✓ ${T('تسجل القسط')} · ${esc(S.jU.n)}</span><button data-a="jun">${T('تراجع')}</button></div>`:'');
   if(sc==='welcome')wcheck();
@@ -1038,7 +1042,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797121083';
+const APPV='1797121446';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
@@ -1142,6 +1146,7 @@ document.addEventListener('click',e=>{
   if(a==='pinW'){localStorage.setItem('fsy',JSON.stringify(S.syK));syPush(1);$('layer').innerHTML='';render();note(T('المزامنة شغالة'));return}
   if(a==='pinN'){localStorage.setItem('fsy',JSON.stringify(S.syK));$('layer').innerHTML='';obGo();return}
   if(a==='pinA'){pinSheet('ob');return}
+  if(a==='phs'){if(PET.isConnected&&petOn()){PET.classList.add('bye');setTimeout(()=>{PET.classList.remove('bye');D.pet=false;save();render()},450)}else{D.pet=!petOn();save();render();if(PET.isConnected){PET.classList.add('hi');setTimeout(()=>PET.classList.remove('hi'),600)}}return}
   if(a==='pett'){D.pet=!petOn();save();render();return}
   if(a==='cdz'){D.cdz=+ds.k;D.cdzv=2;save();render();return}
   if(a==='rzt'){D.rz=D.rz===false;save();render();return}
