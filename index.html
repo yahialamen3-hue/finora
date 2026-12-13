@@ -240,7 +240,7 @@ body{padding-bottom:40px}body:has(#app nav){padding-inline-start:220px}
 #app{max-width:1180px;margin:0 auto;padding-inline:32px}
 #app nav{top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;left:auto;transform:none;width:220px;flex-direction:column;align-items:stretch;gap:2px!important;padding:calc(20px + env(safe-area-inset-top)) 12px 20px!important;border-radius:0!important;background:var(--dark)!important;box-shadow:none!important}
 [dir=ltr] #app nav{left:0;right:auto}
-nav::before{content:'Finora';color:var(--cream);font-weight:700;font-size:20px;padding:6px 12px 18px}
+nav::before{order:-2;content:'Finora';color:var(--cream);font-weight:700;font-size:20px;padding:6px 12px 18px}
 nav .np{display:contents}
 #app nav button,#app nav .plus{width:auto;height:40px;border-radius:10px;justify-content:flex-start;gap:12px;padding:0 12px;opacity:1;color:var(--cream);background:none;border:0;box-shadow:none;font:inherit;font-size:15px}
 #app nav button::after{content:attr(data-l)}
@@ -1087,7 +1087,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797133000';
+const APPV='1797133100';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
