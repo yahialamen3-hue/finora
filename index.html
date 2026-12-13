@@ -258,13 +258,13 @@ button,[data-a],[data-go],[data-o],label{cursor:pointer}
 .mini:hover{filter:brightness(1.1)}
 .wrap{max-width:760px}
 @media (min-width:1100px){
-#app.sc-home{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:28px;align-items:start}
+#app.sc-home{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:28px;align-items:start}
 .sc-home>.hhb,.sc-home>.rzw{grid-column:1/-1;grid-row:1}
 .sc-home>.petz{grid-column:1;grid-row:2}
 .sc-home>.bank{grid-column:1;grid-row:2;margin-inline:0}
-.sc-home>.wrap{grid-column:1/-1;grid-row:4;max-width:none;width:100%;margin:0;padding:4px 0 0}
+.sc-home>.wrap{grid-column:1/-1;grid-row:5;max-width:none;width:100%;margin:0;padding:4px 0 0}
 .sc-home>.wrap.dsum{grid-column:1;grid-row:3;padding:0}
-.sc-home>.wrap.dgj{grid-column:2;grid-row:2/4;padding:12px 0 0}
+.sc-home>.wrap.dgj{grid-column:2;grid-row:2/5;padding:12px 0 0}
 .rcc .rdl{font-size:11.5px;padding:8px 0 1px}.rcc .rday+.rday{margin-top:4px}.rcc .rdays .row{padding:4px 0!important;gap:10px!important}.rcc .rdays .av{width:30px!important;height:30px!important;border-radius:9px!important;font-size:15px!important}.rcc .rdays .t{flex:0 1 260px}.rcc .rdays .t>div{font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcc .rdays small{font-size:11.5px}.rcc .rdays .amt{font-size:14px!important}
 }
 .sc-home .minis:not(.show){max-height:140px;opacity:1;margin-bottom:14px;overflow:visible;pointer-events:auto}
@@ -466,6 +466,7 @@ const chk=(on,a)=>`<button class="ck ${on?'on':''}" ${a}>${on?I.chk:''}</button>
 const eb=a=>`<button class="icon" style="width:34px;height:34px;flex:none;background:rgba(243,241,234,.12);color:inherit" aria-label="${T('تعديل')}" ${a}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`;
 const xb=a=>`<button class="icon" style="width:34px;height:34px;flex:none;background:rgba(241,225,220,.16);color:#f1b8aa" aria-label="${T('مسح')}" ${a}>${I.x}</button>`;
 const sw=(on,a)=>`<button class="sw ${on?'on':''}" ${a}><i></i></button>`;
+const bkH=()=>WD()?`<button class="icon" data-go="home" aria-label="back">${I.back}</button>`:'';
 const head=(title,backTo,extra='')=>`<div class="top"><div style="display:flex;align-items:center;gap:10px"><button class="icon" data-go="${backTo}" aria-label="back">${I.back}</button><h1>${title}</h1></div>${extra}</div>`;
 const nowLbl=()=>MN()[new Date().getMonth()]+' '+new Date().getFullYear();
 
@@ -544,7 +545,7 @@ function spend(){
   const shown=arr.filter(t=>S.filter==='all'||t.pay===S.filter).sort((a,b)=>b.at-a.at);
   const cash=sum(arr,'cash'),card=sum(arr,'card'),tt=cash+card||1,P=PAY();
   return `<div class="wrap">
-  <div class="top" style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1>${T('المصروفات')}</h1><div class="sub">${nowLbl()}</div></div><div class="hb" style="display:flex;gap:8px"><label class="icon" aria-label="scan" style="cursor:pointer">${I.scan}<input type="file" id="rcf" accept="image/*" capture="environment" style="display:none"></label><button class="icon" data-a="srch" aria-label="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div></div>
+  <div class="top" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;align-items:flex-start;gap:10px">${bkH()}<div><h1>${T('المصروفات')}</h1><div class="sub">${nowLbl()}</div></div></div><div class="hb" style="display:flex;gap:8px"><label class="icon" aria-label="scan" style="cursor:pointer">${I.scan}<input type="file" id="rcf" accept="image/*" capture="environment" style="display:none"></label><button class="icon" data-a="srch" aria-label="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div></div>
   ${(()=>{const t0=+day0(new Date()),td=arr.filter(t=>t.at>=t0),tv=sum(td),avg=m.out/Math.max(1,new Date().getDate()),dl=Math.round(tv-avg);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><div><div class="sub" style="margin:0">${T('اليوم')}</div><b style="font-size:24px">${f(tv)} <span class="sub" style="font-size:13px">${T('د.ل')} · ${td.length}</span></b></div><span class="sub" style="font-size:13px;text-align:end">${tv?(dl>0?`<span style="color:var(--red)">↑ ${f(dl)}</span> ${T('فوق معدلك')}`:`<span style="color:var(--green)">↓ ${f(-dl)}</span> ${T('تحت معدلك')}`):T('ما صرفت شي اليوم')}<br>${T('معدلك')} ${f(Math.round(avg))}</span></div>`})()}
   <div class="hero"><div class="l">${T('إجمالي مصروفات الشهر')}</div><div class="big"><span class="cur">${T('د.ل')}</span> ${f(m.out)}</div>
    <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:12px 0 8px;background:rgba(255,255,255,.15)"><i style="width:${cash/tt*100}%;background:var(--sage2)"></i><i style="width:${card/tt*100}%;background:var(--rose2)"></i></div>
@@ -557,7 +558,7 @@ function income(){
   const svcRow=t=>`<div id="r${t.id}"><div class="row">${chk(t.done!==false,`data-ck="${t.id}"`)}<button class="t" style="text-align:start" data-o="${t.id}"><div>${esc(t.name)}</div><small>${dlabel(when(t))}${t.type?' · '+T(t.type):''}</small></button><span class="amt pos">+ ${f(t.amt)}</span></div>${S.openId===t.id&&t.note?`<div class="sub" style="padding:0 0 6px">${esc(t.note)}</div>`:''}${acts(t)}</div>`;
   const sorted=a=>[...a].sort((x,y)=>when(y)-when(x));
   return `<div class="wrap">
-  <div class="top" style="display:block"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1>${T('الدخل')}</h1><div class="sub">${MN()[d0.getMonth()]+' '+d0.getFullYear()}</div></div><button class="icon" data-a="srch" aria-label="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div><div style="display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none"><button class="icon pill2" data-im="-1">${T('الشهر السابق')}</button>${S.iM?`<button class="icon pill2" data-im="1">${T('الشهر التالي')}</button>`:''}<button class="icon pill2" data-go="log">${T('سجل الشهور')}</button><button class="icon pill2" data-fsec="all">+ ${T('دخل')}</button></div></div>
+  <div class="top" style="display:block"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;align-items:flex-start;gap:10px">${bkH()}<div><h1>${T('الدخل')}</h1><div class="sub">${MN()[d0.getMonth()]+' '+d0.getFullYear()}</div></div></div><button class="icon" data-a="srch" aria-label="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div><div style="display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none"><button class="icon pill2" data-im="-1">${T('الشهر السابق')}</button>${S.iM?`<button class="icon pill2" data-im="1">${T('الشهر التالي')}</button>`:''}<button class="icon pill2" data-go="log">${T('سجل الشهور')}</button><button class="icon pill2" data-fsec="all">+ ${T('دخل')}</button></div></div>
   <div class="hero"><div class="l">${T('إجمالي دخل الشهر')}</div><div class="big"><span class="cur">${T('د.ل')}</span> ${f(m.inc)}</div><div class="l" style="margin-top:10px;display:flex;justify-content:space-between"><span>${T('غير مستلم')}</span><b>${f(m.unp)}</b></div>${m.unp>0?`<div class="l" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between"><span>${T('دخل الشهر الكامل')}</span><b>${f(m.inc+m.unp)}</b></div>`:''}</div>
   ${(m=Object.assign({},m,{svc:m.svc.filter(t=>!t.sx)})).svc.length?`<h2>${T('الخدمات')}</h2>
   <div class="hero fxc">${m.svc.length?sorted(m.svc).map(svcRow).join(''):`<div class="empty" style="color:inherit;opacity:.7">${T('ما فيش خدمات')}</div>`}</div>`:''}
@@ -667,7 +668,7 @@ function summary(){
   const ft=rows.reduce((a,r)=>a+r.v,0),prev=S.sPath.length>1?S.sPath[S.sPath.length-2]:root;
   const title={year:T('شهور'),month:T('أسابيع'),week:T('أيام'),day:T('مصروفات')}[n.level];
   return `<div class="wrap">
-  <div class="top"><h1>${T('ملخص المصروفات')}</h1><div style="display:flex;gap:8px"><button class="icon pill2" data-ex="exp">PDF</button></div></div>
+  <div class="top"><div style="display:flex;align-items:center;gap:10px">${bkH()}<h1>${T('ملخص المصروفات')}</h1></div><div style="display:flex;gap:8px"><button class="icon pill2" data-ex="exp">PDF</button></div></div>
   <div class="seg">${[['day',T('يومي')],['week',T('أسبوعي')],['month',T('شهري')],['year',T('سنوي')]].map(([k,l])=>`<button class="${S.sView===k?'on':''}" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="hero"><div class="l">${esc(n.label)} · ${items.length}</div><div class="big"><span class="cur">${T('د.ل')}</span> ${f(total)}</div>
    <div class="pills"><button class="pill ${!pf?'on':''}" data-p="">${T('الكل')} ${f(total)}</button><button class="pill ${pf==='cash'?'on':''}" data-p="cash">${P.cash} ${f(cash)}</button><button class="pill ${pf==='card'?'on':''}" data-p="card">${P.card} ${f(card)}</button></div></div>
@@ -1126,7 +1127,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797163143';
+const APPV='1797163588';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:'+(WD()?(en()?'calc(50% + 110px)':'calc(50% - 110px)'):'50%')+';transform:translateX(-50%);z-index:1000;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
@@ -1305,7 +1306,7 @@ document.addEventListener('click',e=>{
   else if(a==='imgo'){const r=parseOld(S.imT),[y,mo]=S.imM.split('-').map(Number),at=+new Date(y,mo-1,15,12),inc=S.imK==='inc';r.filter(x=>!D.tx.some(z=>z.kind===(inc?'svc':'exp')&&z.name===x.name&&+z.amt===x.v&&z.at===(x.at||at))).forEach((x,i)=>D.tx.push(inc?{id:Date.now()+i,kind:'svc',name:x.name,amt:x.v,at:x.at||at,date:x.at||at,type:x.type||'',done:true}:{id:Date.now()+i,kind:'exp',name:x.name,amt:x.v,pay:x.pay||'cash',at:x.at||at}));S.imT='';save();go(inc?'income':'spend')}
   else if(a==='pdfs')shrImg();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&F&&e.target.id==='fn'){const top=sugsFor(e.target.value,F.kind==='exp'?'exp':'svc')[0];if(top&&top.startsWith(e.target.value)){e.preventDefault();e.target.value=top;acUpd();return}}if(e.key==='Enter'&&F&&e.target.tagName==='INPUT'&&e.target.type!=='date'){e.preventDefault();document.querySelector('[data-fa^="n"]')?.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){const L=$('layer'),sh=L&&L.firstElementChild;if(sh){const b=sh.querySelector('[aria-label=back],[data-a=closeSheet]');if(sh.classList.contains('sheet')&&!sh.hasAttribute('data-keep'))L.innerHTML='';else if(b)b.click();return}const b=document.querySelector('#app .top [aria-label=back]');if(b){b.click();return}}if(e.key==='Enter'&&F&&e.target.id==='fn'){const top=sugsFor(e.target.value,F.kind==='exp'?'exp':'svc')[0];if(top&&top.startsWith(e.target.value)){e.preventDefault();e.target.value=top;acUpd();return}}if(e.key==='Enter'&&F&&e.target.tagName==='INPUT'&&e.target.type!=='date'){e.preventDefault();document.querySelector('[data-fa^="n"]')?.click()}});
 
 
 /* ---------- invoice ---------- */
