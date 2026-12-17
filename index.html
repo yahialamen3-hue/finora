@@ -357,7 +357,7 @@ const time=ms=>{const d=new Date(ms);let h=d.getHours();return fr()?h+':'+pad(d.
 const dlabel=ms=>{const d=day0(new Date(ms)),t=day0(new Date()),k=Math.round((t-d)/864e5);return k===0?T('اليوم'):k===1?T('أمس'):d.getDate()+' '+MN()[d.getMonth()]};
 const when=t=>t.date||t.at;
 const apb=(key,on,p,v)=>{D.fa=D.fa||{};const o=D.fa[key];if(on&&!o){p=p==='card'?'card':'cash';D[p]=(+D[p]||0)+(+v||0);D.fa[key]={p,v:+v||0}}else if(!on&&o){D[o.p]=(+D[o.p]||0)-o.v;delete D.fa[key]}};
-const syncE=t=>{if(t.kind!=='exp'||!(t.at>=(D.ecut||0)))return;apb('e:'+t.id,false);if(!t.rf)apb('e:'+t.id,true,t.pay,-t.amt)};
+const syncE=t=>{if(t.kind!=='exp'||t.nb||!(t.at>=(D.ecut||0)))return;apb('e:'+t.id,false);if(!t.rf)apb('e:'+t.id,true,t.pay,-t.amt)};
 const dnmOf=k=>((D.debts||[]).find(z=>nrm(z.name)===k||'d:'+z.id===k||'dt:'+z.id===k)||{}).name||'';
 const dtx=(key,on,pay,amt)=>{if(!on||!(amt>0))apb(key,false);else if(!(D.fa||{})[key])apb(key,true,pay,-amt)};
 const CATS=[
@@ -1132,7 +1132,7 @@ const bkL=()=>{try{return JSON.parse(localStorage.getItem('fbk')||'[]')}catch(e)
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(D)});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1797513390';
+const APPV='1797513756';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:'+(WD()?(en()?'calc(50% + 110px)':'calc(50% - 110px)'):'50%')+';transform:translateX(-50%);z-index:1000;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
@@ -1283,7 +1283,7 @@ document.addEventListener('click',e=>{
   else if(a==='gsv'){gGrab();const F2=S.gF,t=numv(String(F2.target||''));if(!F2.name.trim()||!(t>0))return;const due=F2.due?+new Date(F2.due+'-28T12:00'):0;D.goals=D.goals||[];if(F2.i!=null){const g=D.goals[F2.i];Object.assign(g,{name:F2.name.trim(),target:t,type:F2.cur==='usd'?'box':F2.type,icon:F2.icon,due,cur:F2.cur||'lyd'});g.mk=Math.floor(gPct(g)/25)}else{const g={id:Date.now(),name:F2.name.trim(),target:t,type:F2.cur==='usd'?'box':F2.type,icon:F2.icon,due,saved:0,cur:F2.cur||'lyd'};g.mk=Math.floor(gPct(g)/25);D.goals.push(g)}S.gOpen=true;save();$('layer').innerHTML='';render()}
   else if(a==='gdl'){const g=D.goals[S.gF.i];if(g&&g.type==='box'&&g.saved>0&&!gU(g)){D.cash=(+D.cash||0)+g.saved}D.goals.splice(S.gF.i,1);save();$('layer').innerHTML='';render()}
   else if(a==='gop')gView(+ds.i)
-  else if(a==='gdn'){const g=D.goals[+ds.i];if(!g||(!g.dn&&gPct(g)<100))return;const v=(+g.target||0)*(g.dn?-1:1);if(gU(g)||g.type==='box')g.saved=Math.max(0,(+g.saved||0)-v);else if(g.type==='card'){if(D.me)D.cj=(+D.cj||0)-v;else D.card=(+D.card||0)-v}else D.cash=(+D.cash||0)-v;if(g.dn)delete g.dn;else g.dn=Date.now();save();render()}
+  else if(a==='gdn'){const g=D.goals[+ds.i];if(!g||(!g.dn&&gPct(g)<100))return;const v=+g.target||0,u=gU(g),bx=u||g.type==='box',cj=!bx&&g.type==='card'&&D.me;if(g.dn){const k=D.tx.findIndex(t=>t.id===g.tx);if(k>=0){apb('e:'+g.tx,false);D.tx.splice(k,1)}if(bx)g.saved=(+g.saved||0)+v;if(cj)D.cj=(+D.cj||0)+v;delete g.dn;delete g.tx}else{if(bx)g.saved=Math.max(0,(+g.saved||0)-v);if(cj)D.cj=(+D.cj||0)-v;if(!u){const t={id:Date.now(),kind:'exp',at:Date.now(),name:g.name,amt:v,pay:g.type==='card'?'card':'cash'};if(bx||cj)t.nb=1;D.tx.push(t);syncE(t);g.tx=t.id}g.dn=Date.now()}save();render()}
   else if(a==='gadd'||a==='gsub'){const g=D.goals[+ds.i],v=numv(($('ga')||{}).value||''),py=S.gp||'cash';if(!g||!(v>0))return;const u=gU(g);if(a==='gadd'&&!u&&v>(+D[py]||0)){note(T('الرصيد ما يكفيش'));return}if(a==='gadd'){g.saved=(+g.saved||0)+v;if(!u)D[py]=(+D[py]||0)-v}else{const w=Math.min(v,+g.saved||0);g.saved-=w;if(!u)D[py]=(+D[py]||0)+w}save();render();gView(+ds.i);setTimeout(gMs,50)}
   else if(a==='add')chooser();
   else if(a==='calcNet')calcSheet('net');
