@@ -4,6 +4,7 @@ create table if not exists med_cfg (k text primary key, v text not null);
 alter table med_push enable row level security;
 alter table med_cfg enable row level security;
 revoke all on med_push, med_cfg from anon, authenticated;
+grant select, insert, update, delete on med_push, med_cfg to service_role; -- new projects don't grant this by default
 
 -- a phone signs up for notices (or updates its address) and sets its group's dates
 create or replace function med_sub(p_g text, p_sub jsonb, p_low date, p_end date) returns void
