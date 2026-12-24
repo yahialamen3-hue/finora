@@ -1,5 +1,6 @@
 // Finora: push notice to Yahia's and his sister's phones when Mom's medicine is about to run out,
 // to Buthaina's phone for her daily message (morning) and the cat (evening), general text only,
+// to the other phone of the cat chat on each new message ("you have a message", never its words),
 // and to every user who keeps it on: an end-of-day reminder to log expenses at their chosen hour.
 // The phones send only dates (lo = 3 days left, en = runs out) and their push address, under a group id
 // made from their shared encrypted box. The pill count itself never leaves the phones.
@@ -109,6 +110,13 @@ Deno.serve(async (req) => {
         (x) => x.en ? { t: "Finora", b: "📝 Logged today's expenses? It takes a minute", g: "fev" } : { t: "Finora", b: "📝 سجلت مصاريف اليوم؟ خذ دقيقة وسجلهم", g: "fev" }, t, "day_push", "dd");
       const ct = h === 19 ? await deliver(v, await arr(`msg_push?or=(dp.is.null,dp.lt.${t})&select=ep,sub`), { t: "Finora", b: "🐈 القط عنده كلام ليك، تعالي شوفيه", g: "fcat" }, t, "msg_push", "dp") : 0;
       return new Response(JSON.stringify({ h, ev, cat: ct }), { headers: cors });
+    }
+    if (typeof b.cm === "string" && /^[0-9a-f]{64}$/.test(b.cm)) { // a new message in the cat chat: the other phone(s) of that chat, text only
+      let q = "chat_push?g=eq." + b.cm + "&select=ep,sub,w";
+      if (typeof b.ep === "string" && b.ep) q += "&ep=neq." + encodeURIComponent(b.ep);
+      const r = await (await db(q)).json();
+      const txt = (x) => x.w === 1 ? "💌 يحيى بعتلك رسالة" : x.w === 2 ? "💌 بثينة بعتتلك رسالة" : "💌 عندك رسالة جديدة";
+      return new Response(JSON.stringify({ sent: await deliver(v, Array.isArray(r) ? r : [], (x) => ({ t: "Finora", b: txt(x), g: "fch" }), null, "chat_push") }), { headers: cors });
     }
     if (b.etest && typeof b.etest === "string") { // settings test button: only that phone
       const rows = await (await db("day_push?ep=eq." + encodeURIComponent(b.etest) + "&select=ep,sub,en")).json();

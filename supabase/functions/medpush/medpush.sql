@@ -57,3 +57,18 @@ grant execute on function day_sub(jsonb, int, boolean) to anon;
 grant execute on function day_off(text) to anon;
 -- every hour on the hour: reminders at each user's hour, and the cat at 19:00 Tripoli
 select cron.schedule('finora-hourly', '0 * * * *', $$select net.http_post(url := 'https://dlhczrivdhtkbbnctowj.supabase.co/functions/v1/medpush', headers := '{"Content-Type":"application/json"}'::jsonb, body := '{"ev":1}'::jsonb)$$);
+
+-- cat chat: a notice to the other phone on each new message (group id = hash of the chat channel, made on the phones)
+create table if not exists chat_push (ep text primary key, g text not null, sub jsonb not null, w smallint not null default 0, at timestamptz default now());
+alter table chat_push enable row level security;
+revoke all on chat_push from anon, authenticated;
+grant select, insert, update, delete on chat_push to service_role;
+create or replace function chat_sub(p_g text, p_sub jsonb, p_w int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_g !~ '^[0-9a-f]{64}$' or coalesce(p_sub->>'endpoint','') !~ '^https://' or length(p_sub::text) > 2000 or p_w not between 0 and 2 then raise exception 'bad'; end if;
+  insert into chat_push (ep, g, sub, w) values (p_sub->>'endpoint', p_g, p_sub, p_w)
+  on conflict (ep) do update set g = excluded.g, sub = excluded.sub, w = excluded.w, at = now();
+end $$;
+revoke all on function chat_sub(text, jsonb, int) from public;
+grant execute on function chat_sub(text, jsonb, int) to anon;
