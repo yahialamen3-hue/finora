@@ -11,3 +11,4 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request
   setTimeout(()=>cached().then(go),350)}));
  e.waitUntil(net.catch(()=>{}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():self.clients.openWindow('./')))});
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={b:e.data?e.data.text():''}}e.waitUntil(self.registration.showNotification(d.t||'Finora',{body:d.b||'دواء أمي قرب يكمل',icon:'icon-192.png',tag:'fmd'}))});
