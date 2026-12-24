@@ -512,7 +512,7 @@ async function sgPull(f){if(!(D.me&&D.sgl)&&!D.sis)return;if(Date.now()-sgL<(f?8
   if(ch&&!document.querySelector('#layer>*,.flow')&&(S.screen==='home'||S.screen==='sug'))render()}catch(e){}}
 function sgR(){if(D.sis&&!D.me)return D.sug||{};if(!S.sg)try{S.sg=JSON.parse(localStorage.getItem('fsgc')||'null')}catch(e){}return S.sg&&S.sg.r||{}}
 function sgOpen(){if(!D.me)return;if(S.sg&&S.sg.at>(D.sgs||0)){D.sgs=S.sg.at;save()}sgPull(1)}
-function sgCard(){if(!D.me||!D.sgl)return '';const o=sgR()[sgK(new Date())]||{},nw=S.sg&&S.sg.at>(D.sgs||0);
+function sgCard(){if(!D.me)return '';if(!D.sgl)return MOM?'':`<div class="card a-up d2"><div class="sgc"><span class="sgic">${SGI}</span><span style="flex:1"><b>${T('متابعة أمي')}</b><small>${T('اكتب رقم أختك مرة وحدة باش توصلك القراءات اللي تسجلها لأمك')}</small></span></div><input class="in" id="sgph" type="tel" inputmode="tel" placeholder="09" style="margin-top:10px" autocomplete="off"><div class="sub" id="sge" style="font-size:12px;margin-top:6px;color:var(--red)"></div><button class="edit" data-a="sglink" style="margin-top:6px;width:100%;height:44px">${T('اربط')}</button></div>`;const o=sgR()[sgK(new Date())]||{},nw=S.sg&&S.sg.at>(D.sgs||0);
   return `<button class="card sgc a-up d2" data-go="sug"><span class="sgic">${SGI}</span><span style="flex:1"><b>${T('متابعة أمي')}</b>${nw?`<em class="sgn">${T('جديد')}</em>`:''}<small>${T('اليوم')}: ${T('صبح')} <b class="${sgCl(o.m)}">${o.m?esc(o.m):'—'}</b> · ${T('ليل')} <b class="${sgCl(o.n)}">${o.n?esc(o.n):'—'}</b></small></span></button>`}
 function sgSum(R){const t=day0(new Date()),M=[],N=[];let dy=0;for(let i=0;i<7;i++){const o=R[sgK(addD(t,-i))]||{};if(+o.m)M.push(+o.m);if(+o.n)N.push(+o.n);if(+o.m||+o.n)dy++}
   const av=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):'—',at=S.sg&&S.sg.at,c=(l,v)=>`<div><small>${T(l)}</small><b>${v}</b></div>`;
@@ -1244,7 +1244,7 @@ function rsBk(x){momX();try{localStorage.setItem('fprev',JSON.stringify({n:'قب
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(CN())});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1798074685';
+const APPV='1798074840';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upGo=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}location.reload()};
 const upBar=t=>{if(document.getElementById('upb'))return;const b=document.createElement('button');b.id='upb';b.textContent='⟳ '+T('فيه تحديث جديد · اضغط');b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:'+(WD()?(en()?'calc(50% + 110px)':'calc(50% - 110px)'):'50%')+';transform:translateX(-50%);z-index:1000;border:0;border-radius:20px;padding:10px 18px;background:var(--dark);color:#fff;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap';b.onclick=()=>{b.textContent='…';upGo(t)};document.body.appendChild(b)};
