@@ -107,8 +107,8 @@ Deno.serve(async (req) => {
       const t = tday(), h = thour(), arr = async (q) => { const r = await (await db(q)).json(); return Array.isArray(r) ? r : []; };
       const ev = await deliver(v, await arr(`day_push?hr=eq.${h}&or=(dd.is.null,dd.lt.${t})&select=ep,sub,en`),
         (x) => x.en ? { t: "Finora", b: "📝 Logged today's expenses? It takes a minute", g: "fev" } : { t: "Finora", b: "📝 سجلت مصاريف اليوم؟ خذ دقيقة وسجلهم", g: "fev" }, t, "day_push", "dd");
-      const cat = h === 19 ? await deliver(v, await arr(`msg_push?or=(dp.is.null,dp.lt.${t})&select=ep,sub`), { t: "Finora", b: "🐈 القط عنده كلام ليك، تعالي شوفيه", g: "fcat" }, t, "msg_push", "dp") : 0;
-      return new Response(JSON.stringify({ h, ev, cat }), { headers: cors });
+      const ct = h === 19 ? await deliver(v, await arr(`msg_push?or=(dp.is.null,dp.lt.${t})&select=ep,sub`), { t: "Finora", b: "🐈 القط عنده كلام ليك، تعالي شوفيه", g: "fcat" }, t, "msg_push", "dp") : 0;
+      return new Response(JSON.stringify({ h, ev, cat: ct }), { headers: cors });
     }
     if (b.etest && typeof b.etest === "string") { // settings test button: only that phone
       const rows = await (await db("day_push?ep=eq." + encodeURIComponent(b.etest) + "&select=ep,sub,en")).json();
