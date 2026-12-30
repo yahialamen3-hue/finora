@@ -962,7 +962,7 @@ function pdfHtml(){
 function openFlow(kind,e){
   const rf=kind==='rfd';if(rf)kind='exp';
   const t=e?D.tx.find(x=>x.id===e):null;
-  F=t?{kind,step:1,edit:t.id,who:t.who||'',rf:t.amt<0,name:t.name,amt:Math.abs(t.amt),pay:t.pay,date:when(t),type:t.type||'',note:t.note||'',done:t.done,qn:t.qn||'',qu:t.qu||'ph'}:{kind,rf,step:1,name:'',amt:'',pay:'cash',date:Date.now(),type:'',note:''};
+  F=t?{kind,step:1,edit:t.id,who:t.who||'',rf:t.amt<0,name:t.name,amt:Math.abs(t.amt),pay:t.pay||((D.fa||{})['v:'+t.id]||{}).p||'cash',date:when(t),type:t.type||'',note:t.note||'',done:t.done,qn:t.qn||'',qu:t.qu||'ph'}:{kind,rf,step:1,name:'',amt:'',pay:'cash',date:Date.now(),type:'',note:''};
   $('layer').innerHTML='';renderFlow();
 }
 const dv=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1032,7 +1032,7 @@ function renderFlow(){
     if(F.step===3)body=`<div class="step">${cnt}${F.q?(F.scan?`<div class="sub" style="font-size:16px">📷 ${T('قاعد يقرا الفاتورة…')}</div>`:`<div class="sub" style="font-size:17px">${esc(F.name)} · ${f(+F.amt)} ${T('د.ل')}</div>${F.items&&F.items.length?rcItems(F.items,F.ok,F.rd,0):''}`):''}${F.wp?`<div class="q">${F.pay==='card'?T('بطاقة'):P.cash} ✓</div><div class="sub">${T('أول ما تكمل القراءة تتسجل')}</div>`:`<div class="q">${T('دفعت كاش ولا بطاقة؟')}</div><button class="payb" style="background:var(--sage)" data-pay="cash">${P.cash}</button><button class="payb" style="background:var(--rose)" data-pay="card">${T('بطاقة')}</button>`}</div>`;
   }else{
     if(F.step===2)body=`<div class="step">${cnt}<label class="q" for="fd">${T('متى؟')}</label><input id="fd" type="date" class="field" value="${dv(F.date)}">${next('n2s')}</div>`;
-    if(F.step===3)body=amtStep(3,'n3s');
+    if(F.step===3)body=amtStep(3,'n3s').replace(/<div style="margin-top:18px">/,`<div class="seg" style="margin:16px 0 0">${['cash','card'].map(k=>`<button class="${(F.pay==='card'?'card':'cash')===k?'on':''}" data-svp="${k}">${k==='card'?T('بطاقة'):P.cash}</button>`).join('')}</div>$&`);
     if(F.step===4&&F.type==='صور')body=`<div class="step">${cnt}<div class="q">${T('صور')} 📷</div><div class="seg" style="margin:14px 0 10px">${[['ph','عدد الصور'],['hr','ساعات العمل']].map(([k,l])=>`<button class="${(F.qu||'ph')===k?'on':''}" data-qu="${k}">${T(l)}</button>`).join('')}</div><div class="amtbox"><input id="fq" inputmode="decimal" lang="en" dir="ltr" value="${esc(F.qn||'')}" placeholder="0"></div><div style="margin-top:18px"><button class="big-btn" data-fa="n4q">${T('التالي')}</button><button class="ghost" data-fa="n4q0">${T('تخطي')}</button><button class="ghost" data-ty="">${T('تغيير النوع')}</button></div></div>`;
     else if(F.step===4)body=`<div class="step">${cnt}<div class="q">${T('النوع')}</div><button class="payb" style="background:var(--sage)" data-ty="صور">${T('صور')}</button><button class="payb" style="background:var(--sand)" data-ty="فيديو">${T('فيديو')}</button></div>`;
     if(F.step===5)body=`<div class="step">${cnt}<label class="q" for="fnt">${T('ملاحظة')}</label><textarea id="fnt" class="field">${esc(F.note)}</textarea><div style="margin-top:18px"><button class="big-btn" data-fa="fin">${T('حفظ')}</button><button class="ghost" data-fa="fin0">${T('تخطي')}</button></div></div>`;
@@ -1054,7 +1054,7 @@ function commit(){
   {const em=String(F.name).match(EMRX);if(em){const nm=F.name.replace(new RegExp(EMRX.source,'gu'),'').replace(/\s+/g,' ').trim();if(nm){F.name=nm;D.cat=D.cat||{};D.cat[nrm(nm)]=em[0];D.cat['w:'+nrm(nm).split(/\s+/)[0]]=em[0]}}}
   if(exp&&ME()&&!F.rf){const sp=whoSplit(F.name);if(sp){F.name=sp.name;F.who=sp.who}}
   F.name=tidy(F.name);const on=t.name;t.name=F.name;t.amt=F.rf?-Math.abs(+F.amt):+F.amt;
-  if(exp){t.pay=F.pay;if(F.who)t.who=F.who;else delete t.who;if(F.items&&F.items.length)t.items=F.items;if(F.rd)t.rd=F.rd}else{t.date=F.date;t.type=F.type;t.note=F.note;if(F.type==='صور'&&+F.qn>0){t.qn=+F.qn;t.qu=F.qu==='hr'?'hr':'ph'}else{delete t.qn;delete t.qu}if(t.done===undefined)t.done=false;if(F.edit){const r=(D.invs||[]).find(z=>z.svc===t.id),o=(D.fa||{})['v:'+t.id];if(r&&on&&r.client===on)r.client=t.name;ivAm('svc',t.id);if(o&&o.v!==t.amt){apb('v:'+t.id,false);apb('v:'+t.id,true,o.p,t.amt)}}}
+  if(exp){t.pay=F.pay;if(F.who)t.who=F.who;else delete t.who;if(F.items&&F.items.length)t.items=F.items;if(F.rd)t.rd=F.rd}else{t.pay=F.pay==='card'?'card':'cash';t.date=F.date;t.type=F.type;t.note=F.note;if(F.type==='صور'&&+F.qn>0){t.qn=+F.qn;t.qu=F.qu==='hr'?'hr':'ph'}else{delete t.qn;delete t.qu}if(t.done===undefined)t.done=false;if(F.edit){const r=(D.invs||[]).find(z=>z.svc===t.id),o=(D.fa||{})['v:'+t.id];if(r&&on&&r.client===on)r.client=t.name;ivAm('svc',t.id);if(o&&(o.v!==t.amt||o.p!==t.pay)){apb('v:'+t.id,false);apb('v:'+t.id,true,t.pay,t.amt)}}}
   if(!F.edit&&!F.rf&&X.petEv){if(!exp)X.petEv('inc');else{const ex=D.tx.filter(z=>z.kind==='exp'&&!z.gl&&z.amt>0&&z!==t).slice(-40),av=ex.reduce((a,z)=>a+z.amt,0)/(ex.length||1);if(t.amt>=Math.max(100,av*3))X.petEv('big')}}
   syncE(t);save();if(F.q&&!F.edit){F=null;render();rcSheet(t);return}F.step=9;renderFlow();render();
 }
@@ -1304,7 +1304,7 @@ function rsBk(x){momX();try{localStorage.setItem('fprev',JSON.stringify({n:'قب
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(CN())});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1798402531';
+const APPV='1798645292';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upPut=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}};
 const upGo=async t=>{await upPut(t);location.reload()};
@@ -1349,7 +1349,7 @@ document.addEventListener('click',e=>{
   const cb=e.target.closest('[data-cat]');if(cb){const t=D.tx.find(x=>x.id===+cb.dataset.cid);if(t){D.cat=D.cat||{};D.cat[nrm(t.name)]=cb.dataset.cat;D.cat['w:'+nrm(t.name).split(/\s+/)[0]]=cb.dataset.cat}$('layer').innerHTML='';save();render();return}
   const cp=e.target.closest('[data-cpick]');if(cp){const t=D.tx.find(x=>x.id===+cp.dataset.cpick),cur=(D.cat||{})[nrm(t.name)]||emoOf(t.name);$('layer').innerHTML=`<div class="sheet" data-a="closeSheet"><div><div class="q" style="font-size:22px;margin-bottom:14px">${esc(t.name)}</div><div class="cats">${PICK.map(c=>`<button class="${cur===c?'on':''}" data-cat="${c}" data-cid="${t.id}"><span class="av">${c==='DEBT'?`<svg viewBox="0 0 24 24">${DEBT}</svg>`:`<span style="font-size:22px">${c}</span>`}</span></button>`).join('')}<button class="${cur?'':'on'}" data-cat="none" data-cid="${t.id}"><span class="av"><svg viewBox="0 0 24 24">${OTHER}</svg></span>${T('أخرى')}</button></div></div></div>`;return}
   if(e.target.closest('[data-iv]'))return;
-  const b=e.target.closest('[data-go],[data-imp],[data-a],[data-f],[data-o],[data-del],[data-rf],[data-ed],[data-ck],[data-sck],[data-fon],[data-fdn],[data-fxd],[data-fxp],[data-sxdn],[data-sxp],[data-im],[data-fsec],[data-sdn],[data-abd],[data-sxd],[data-lo],[data-yr],[data-v],[data-s],[data-d],[data-p],[data-add],[data-fa],[data-pay],[data-ty],[data-qu],[data-lg],[data-md],[data-gic],[data-gty],[data-gcu],[data-gpy],[data-th],[data-ik],[data-ek],[data-ep],[data-ex]');
+  const b=e.target.closest('[data-go],[data-imp],[data-a],[data-f],[data-o],[data-del],[data-rf],[data-ed],[data-ck],[data-sck],[data-fon],[data-fdn],[data-fxd],[data-fxp],[data-sxdn],[data-sxp],[data-im],[data-fsec],[data-sdn],[data-abd],[data-sxd],[data-lo],[data-yr],[data-v],[data-s],[data-d],[data-p],[data-add],[data-fa],[data-pay],[data-svp],[data-ty],[data-qu],[data-lg],[data-md],[data-gic],[data-gty],[data-gcu],[data-gpy],[data-th],[data-ik],[data-ek],[data-ep],[data-ex]');
   if(!b)return;const ds=b.dataset,_n=new Date(),k=mkey(S.screen==='income'||S.screen==='fixed'?new Date(_n.getFullYear(),_n.getMonth()+(S.iM||0),1):_n);
   if(ds.im){S.iM=Math.min(0,(S.iM||0)+(+ds.im));render();return}
   if(ds.fsec){S.fsec=ds.fsec;go('fixed');return}
@@ -1379,6 +1379,7 @@ document.addEventListener('click',e=>{
   if(ds.d!=null){const R=roots(S.sView),def=S.sView==='year'?R.findIndex(r=>r[0]===String(new Date().getFullYear())):R.length-1;const sel=S.sSel!=null?S.sSel:Math.max(0,def);const n=S.sPath.length?S.sPath[S.sPath.length-1]:R[sel][1];const ch=children(n);if(ch){S.sPath=S.sPath.concat([ch[+ds.d].node]);render()}return}
   if(ds.p!==undefined&&b.classList.contains('pill')){S.payF=ds.p||null;render();return}
   if(ds.add){openFlow(ds.add);return}
+  if(ds.svp&&F){F.pay=ds.svp;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   if(ds.pay){F.pay=ds.pay;if(F.q&&F.scan){F.wp=1;renderFlow();return}commit();return}
   if(ds.ty!==undefined&&F&&F.step===4){F.type=ds.ty;if(ds.ty==='فيديو')F.step=5;else if(ds.ty==='صور')F.qu=F.qu||'ph';renderFlow();return}
   if(ds.qu&&F){const v=($('fq')||{}).value;F.qn=v||'';F.qu=ds.qu;renderFlow();return}
