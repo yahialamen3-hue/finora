@@ -388,9 +388,12 @@ function whoSplit(n){const w=String(n||'').trim().split(/\s+/),L=w.length,cl=x=>
 const time=ms=>{const d=new Date(ms);let h=d.getHours();return fr()?h+':'+pad(d.getMinutes()):(h%12||12)+':'+pad(d.getMinutes())+' '+(en()?(h<12?'AM':'PM'):(h<12?'ص':'م'))};
 const dlabel=ms=>{const d=day0(new Date(ms)),t=day0(new Date()),k=Math.round((t-d)/864e5);return k===0?T('اليوم'):k===1?T('أمس'):d.getDate()+' '+MN()[d.getMonth()]};
 const when=t=>t.date||t.at;
-const apb=(key,on,p,v)=>{D.fa=D.fa||{};const o=D.fa[key];if(on&&!o){p=p==='card'?'card':'cash';D[p]=(+D[p]||0)+(+v||0);D.fa[key]={p,v:+v||0}}else if(!on&&o){D[o.p]=(+D[o.p]||0)-o.v;delete D.fa[key]}};
+const apb=(key,on,p,v)=>{D.fa=D.fa||{};const o=D.fa[key];if(on&&!o){p=p==='card'||p==='cj'?p:'cash';D[p]=(+D[p]||0)+(+v||0);D.fa[key]={p,v:+v||0}}else if(!on&&o){D[o.p]=(+D[o.p]||0)-o.v;delete D.fa[key]}};
 const glMark=()=>(D.goals||[]).forEach(g=>{const t=g.tx&&(D.tx||[]).find(x=>x.id===g.tx);if(t)t.gl=1});
-const syncE=t=>{if(t.kind!=='exp'||t.nb||!(t.at>=(D.ecut||0)))return;apb('e:'+t.id,false);if(!t.rf)apb('e:'+t.id,true,t.pay,-t.amt)};
+// his install: a card expense comes out of Wahda while it has money, the rest from Jumhouria (key ej:)
+const unE=id=>{apb('e:'+id,false);apb('ej:'+id,false)};
+const syncE=t=>{if(t.kind!=='exp'||t.nb||!(t.at>=(D.ecut||0)))return;unE(t.id);if(t.rf)return;if(t.pay==='card'&&ME()&&t.amt>0){const w=Math.max(0,Math.min(t.amt,+D.card||0)),r=t.amt-w;if(w>0||!r)apb('e:'+t.id,true,'card',-w);if(r>0)apb('ej:'+t.id,true,'cj',-r)}else apb('e:'+t.id,true,t.pay,-t.amt)};
+const pyL=t=>{const fa=D.fa||{},j=fa['ej:'+t.id];if(!j||t.kind!=='exp')return PAY()[t.pay]||'';const e=fa['e:'+t.id];return e&&e.v?T('الوحدة')+' + '+T('الجمهورية'):T('الجمهورية')};
 const dnmOf=k=>((D.debts||[]).find(z=>nrm(z.name)===k||'d:'+z.id===k||'dt:'+z.id===k)||{}).name||'';
 // a whole-debt payment (dp:) grows or shrinks by d when one of its items changes after it
 const dpAdj=(n,d)=>{const k='dp:'+n,o=(D.fa||{})[k];if(!o||!d)return;const l=-o.v+d;apb(k,false);if(l>0)apb(k,true,o.p,-l)};
@@ -707,7 +710,7 @@ function csvOut(){const d=new Date(),fl=new File([csvTxt()],'finora-'+d.getFullY
 function itl(t){const it=t.items;return it&&it.length?`<small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8">${it.slice(0,2).map(z=>esc(z.n)+(z.q>1?` <bdi dir="ltr">${z.q}×${f(z.p)}</bdi>`:'')).join(' · ')}${it.length>2?' …':''}</small>`:''}
 function txRow(t){
   const exp=t.kind==='exp',rcv=t.kind==='rcv',c=exp?catTx(t):null,bg=exp?CC[c[0]]+'33':'var(--sage)',neg=exp&&t.amt>=0;
-  const sub=rcv?T('دخل')+' · '+PAY()[t.pay]:exp?T(c[1])+' · '+PAY()[t.pay]+whS(t):T('خدمة');
+  const sub=rcv?T('دخل')+' · '+PAY()[t.pay]:exp?T(c[1])+' · '+pyL(t)+whS(t):T('خدمة');
   return `<button class="row" data-go="${exp?'spend':'income'}" style="border:0;gap:12px;padding:8px 0"><span class="av" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:${bg};flex:none">${rcv?icOf(t.name,'rcv'):avIc(t)}</span><div class="t"><div style="font-weight:700;font-size:16px">${esc(t.name)}</div><small>${sub}</small>${itl(t)}</div><span class="amt ${neg?'neg':'pos'}" dir="ltr" style="font-size:16px;${t.rf?'text-decoration:line-through;opacity:.45':''}">${neg?'−':'+'}${f(Math.abs(t.amt))}</span></button>`;
 }
 function acts(t){return S.openId===t.id?`${t.items&&t.items.length?`<div style="padding:0 0 10px">${rcItems(t.items,1,t.rd)}</div>`:''}<div class="acts a-up"><button class="edit" data-ed="${t.id}">${T('تعديل')}</button>${t.kind==='exp'?`<button class="edit" data-cpick="${t.id}">${T('الأيقونة')}</button>`:''}<button class="del" data-del="${t.id}">${T('مسح')}</button></div>`:''}
@@ -722,7 +725,7 @@ function spend(){
    <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:12px 0 8px;background:rgba(255,255,255,.15)"><i style="width:${cash/tt*100}%;background:var(--sage2)"></i><i style="width:${card/tt*100}%;background:var(--rose2)"></i></div>
    <div style="display:flex;justify-content:space-between;font-size:13px"><span>${P.cash} ${f(cash)}</span><span>${P.card} ${f(card)}</span>${m.inc?`<span style="opacity:.8">${Math.round(m.out/m.inc*100)}% ${T('من الدخل')}</span>`:''}</div></div>
   ${D.k2?'':debtCard()}<div class="chips">${[['all',T('الكل')],['cash',P.cash],['card',P.card]].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
-  <div class="card" style="padding:4px 16px">${shown.length?shown.map((t,i)=>(i===0||day0(new Date(t.at))-day0(new Date(shown[i-1].at))?`<div style="font-size:12px;color:var(--mute);opacity:.7;padding:${i?'12px':'8px'} 2px 0">${dlabel(t.at)}</div>`:'')+`<div id="r${t.id}"><button class="row" data-o="${t.id}"><span class="av" style="background:var(--rose)">${avIc(t)}</span><div class="t"><div>${esc(t.name)}</div><small>${P[t.pay]} · ${time(t.at)}${whS(t)}</small>${itl(t)}</div><span class="amt ${t.amt<0?'pos':'neg'}" style="${t.rf?'text-decoration:line-through;opacity:.45':''}">${t.amt<0?'+ '+f(-t.amt):'− '+f(t.amt)}</span></button>${acts(t)}</div>`).join(''):`<div class="empty">${T('ما فيش مصروفات')}</div>`}</div></div>`;
+  <div class="card" style="padding:4px 16px">${shown.length?shown.map((t,i)=>(i===0||day0(new Date(t.at))-day0(new Date(shown[i-1].at))?`<div style="font-size:12px;color:var(--mute);opacity:.7;padding:${i?'12px':'8px'} 2px 0">${dlabel(t.at)}</div>`:'')+`<div id="r${t.id}"><button class="row" data-o="${t.id}"><span class="av" style="background:var(--rose)">${avIc(t)}</span><div class="t"><div>${esc(t.name)}</div><small>${pyL(t)} · ${time(t.at)}${whS(t)}</small>${itl(t)}</div><span class="amt ${t.amt<0?'pos':'neg'}" style="${t.rf?'text-decoration:line-through;opacity:.45':''}">${t.amt<0?'+ '+f(-t.amt):'− '+f(t.amt)}</span></button>${acts(t)}</div>`).join(''):`<div class="empty">${T('ما فيش مصروفات')}</div>`}</div></div>`;
 }
 function income(){
   let nw=new Date(),d0=new Date(nw.getFullYear(),nw.getMonth()+(S.iM||0),1),m=month(d0),k=m.k,P=PAY();
@@ -1045,7 +1048,7 @@ function renderFlow(){
 function rcSheet(t){const d=new Date(t.at),hr='<div style="border-top:1.5px dashed var(--line);margin:12px 0"></div>',row=(a,b,st='')=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;${st}"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`;
  $('layer').innerHTML=`<div class="sheet" data-a="closeSheet"><div><div style="text-align:center"><div class="q" style="font-size:22px">🧾 ${esc(t.name)}</div><div class="sub" style="margin-top:4px"><bdi dir="ltr">${esc(t.rd||dv(t.at)+' '+pad(d.getHours())+':'+pad(d.getMinutes()))}</bdi></div></div>${hr}
  <div style="font-size:15px">${(t.items||[]).map(z=>row(esc(z.n)+`<small class="sub" style="display:block"><bdi dir="ltr">${z.q}×${f(z.p)}</bdi></small>`,f(z.t))).join('')}</div>${t.items&&t.items.length?hr:''}
- ${row(T('المجموع'),f(t.amt)+' '+T('د.ل'),'font-size:18px')}${row(T('الدفع'),PAY()[t.pay])}
+ ${row(T('المجموع'),f(t.amt)+' '+T('د.ل'),'font-size:18px')}${row(T('الدفع'),pyL(t))}
  <button class="big-btn" style="margin-top:16px" data-a="closeSheetBtn">${T('تم')}</button><button class="ghost" data-ed="${t.id}">${T('تعديل')}</button></div></div>`}
 function commit(){
   const exp=F.kind==='exp';
@@ -1304,7 +1307,7 @@ function rsBk(x){momX();try{localStorage.setItem('fprev',JSON.stringify({n:'قب
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(CN())});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1798645292';
+const APPV='1798737133';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upPut=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}};
 const upGo=async t=>{await upPut(t);location.reload()};
@@ -1373,7 +1376,7 @@ document.addEventListener('click',e=>{
   if(ds.lo!=null){S.logOpen=S.logOpen===+ds.lo?null:+ds.lo;render();return}
   if(ds.yr){S.yr=+ds.yr;S.logOpen=null;render();return}
   if(ds.rf){const t=D.tx.find(z=>z.id===+ds.rf);if(t){t.rf=t.rf?0:1;syncE(t);S.openId=null;save();render()}return}
-  if(ds.del){const id=+ds.del,el=$('r'+id);if(el)el.classList.add('going');setTimeout(()=>{const i=D.tx.findIndex(t=>t.id===id);if(i<0)return;const fa=D.fa||{},ks=['e:'+id,'v:'+id],keep={};ks.forEach(x=>{if(fa[x]){keep[x]=fa[x];apb(x,false)}});S.removed={t:D.tx[i],i,keep};D.tx.splice(i,1);S.openId=null;save();render();toast()},300);return}
+  if(ds.del){const id=+ds.del,el=$('r'+id);if(el)el.classList.add('going');setTimeout(()=>{const i=D.tx.findIndex(t=>t.id===id);if(i<0)return;const fa=D.fa||{},ks=['e:'+id,'ej:'+id,'v:'+id],keep={};ks.forEach(x=>{if(fa[x]){keep[x]=fa[x];apb(x,false)}});S.removed={t:D.tx[i],i,keep};D.tx.splice(i,1);S.openId=null;save();render();toast()},300);return}
   if(ds.v){S.sView=ds.v;S.sSel=null;S.sPath=[];render();return}
   if(ds.s!=null&&b.classList.contains('bar')){S.sSel=+ds.s;S.sPath=[];render();return}
   if(ds.d!=null){const R=roots(S.sView),def=S.sView==='year'?R.findIndex(r=>r[0]===String(new Date().getFullYear())):R.length-1;const sel=S.sSel!=null?S.sSel:Math.max(0,def);const n=S.sPath.length?S.sPath[S.sPath.length-1]:R[sel][1];const ch=children(n);if(ch){S.sPath=S.sPath.concat([ch[+ds.d].node]);render()}return}
@@ -1459,13 +1462,13 @@ document.addEventListener('click',e=>{
   else if(a==='jdl'){jamL().splice(+ds.i,1);save();$('layer').innerHTML='';render()}
   else if(a==='jpay'){if(jamPay(+ds.i)){$('layer').innerHTML='';render();if(!(petOn()&&petOK()))note(T('تسجل القسط'))}}
   else if(a==='jck'){const t=jamPay(+ds.i);if(t){S.jU={i:+ds.i,id:t.id,n:t.name};render();const pb=document.querySelector('.jpc[data-j="'+ds.i+'"]');if(pb)pb.classList.add('pay');clearTimeout(window._ju);window._ju=setTimeout(()=>{S.jU=null;render()},5000)}}
-  else if(a==='jun'&&S.jU){const U=S.jU,J=jamL()[U.i],k=D.tx.findIndex(t=>t.id===U.id);if(k>=0){apb('e:'+U.id,false);D.tx.splice(k,1)}if(J)J.p=Math.max(0,(+J.p||0)-1);S.jU=null;clearTimeout(window._ju);save();render()}
+  else if(a==='jun'&&S.jU){const U=S.jU,J=jamL()[U.i],k=D.tx.findIndex(t=>t.id===U.id);if(k>=0){unE(U.id);D.tx.splice(k,1)}if(J)J.p=Math.max(0,(+J.p||0)-1);S.jU=null;clearTimeout(window._ju);save();render()}
   else if(a==='gnew'){S.gF={name:'',target:'',type:'box',due:'',icon:'🎯'};gForm()}
   else if(a==='ged'){const g=D.goals[+ds.i];if(g){const d=g.due?new Date(g.due):null;S.gF={i:+ds.i,name:g.name,target:g.target,type:g.type,icon:g.icon,cur:g.cur||'lyd',due:d?d.getFullYear()+'-'+pad(d.getMonth()+1):''};gForm()}}
   else if(a==='gsv'){gGrab();const F2=S.gF,t=numv(String(F2.target||''));if(!F2.name.trim()||!(t>0))return;const due=F2.due?+new Date(F2.due+'-28T12:00'):0;D.goals=D.goals||[];if(F2.i!=null){const g=D.goals[F2.i],nt=F2.cur==='usd'?'box':F2.type;if(g.type==='box'&&nt!=='box'&&!gU(g)&&!g.dn&&g.saved>0)gBack(g);{const x=g.tx&&D.tx.find(z=>z.id===g.tx);if(x)x.name=F2.name.trim()}Object.assign(g,{name:F2.name.trim(),target:t,type:F2.cur==='usd'?'box':F2.type,icon:F2.icon,due,cur:F2.cur||'lyd'});g.mk=Math.floor(gPct(g)/25)}else{const g={id:Date.now(),name:F2.name.trim(),target:t,type:F2.cur==='usd'?'box':F2.type,icon:F2.icon,due,saved:0,cur:F2.cur||'lyd'};g.mk=Math.floor(gPct(g)/25);D.goals.push(g)}S.gOpen=true;save();$('layer').innerHTML='';render()}
   else if(a==='gdl'){const g=D.goals[S.gF.i];if(g&&g.type==='box'&&g.saved>0&&!gU(g))gBack(g);D.goals.splice(S.gF.i,1);save();$('layer').innerHTML='';render()}
   else if(a==='gop')gView(+ds.i)
-  else if(a==='gdn'){const g=D.goals[+ds.i];if(!g||(!g.dn&&gPct(g)<100))return;const v=g.dn&&g.dv!=null?+g.dv:+g.target||0,u=gU(g),bx=u||g.type==='box',cj=!bx&&g.type==='card'&&ME();if(g.dn){const k=D.tx.findIndex(t=>t.id===g.tx);if(k>=0){apb('e:'+g.tx,false);D.tx.splice(k,1)}if(bx)g.saved=(+g.saved||0)+v;if(cj)D.cj=(+D.cj||0)+v;delete g.dn;delete g.tx;delete g.dv;if(g.df!=null){g.fc=g.df;delete g.df}}else{if(bx)g.saved=Math.max(0,(+g.saved||0)-v);if(cj)D.cj=(+D.cj||0)-v;if(!u){const t={id:Date.now(),kind:'exp',at:Date.now(),name:g.name,amt:v,pay:g.type==='card'?'card':'cash'};if(bx||cj)t.nb=1;t.gl=1;D.tx.push(t);syncE(t);g.tx=t.id}g.dn=Date.now();g.dv=v;if(g.fc){g.df=g.fc;g.fc=Math.min(g.fc,+g.saved||0)}}save();render()}
+  else if(a==='gdn'){const g=D.goals[+ds.i];if(!g||(!g.dn&&gPct(g)<100))return;const v=g.dn&&g.dv!=null?+g.dv:+g.target||0,u=gU(g),bx=u||g.type==='box',cj=!bx&&g.type==='card'&&ME();if(g.dn){const k=D.tx.findIndex(t=>t.id===g.tx);if(k>=0){unE(g.tx);D.tx.splice(k,1)}if(bx)g.saved=(+g.saved||0)+v;if(cj)D.cj=(+D.cj||0)+v;delete g.dn;delete g.tx;delete g.dv;if(g.df!=null){g.fc=g.df;delete g.df}}else{if(bx)g.saved=Math.max(0,(+g.saved||0)-v);if(cj)D.cj=(+D.cj||0)-v;if(!u){const t={id:Date.now(),kind:'exp',at:Date.now(),name:g.name,amt:v,pay:g.type==='card'?'card':'cash'};if(bx||cj)t.nb=1;t.gl=1;D.tx.push(t);syncE(t);g.tx=t.id}g.dn=Date.now();g.dv=v;if(g.fc){g.df=g.fc;g.fc=Math.min(g.fc,+g.saved||0)}}save();render()}
   else if(a==='gadd'||a==='gsub'){const g=D.goals[+ds.i],v=numv(($('ga')||{}).value||''),py=S.gp||'cash';if(!g||!(v>0))return;const u=gU(g);if(a==='gadd'&&!u&&v>(+D[py]||0)){note(T('الرصيد ما يكفيش'));return}if(a==='gadd'){g.saved=(+g.saved||0)+v;if(!u){D[py]=(+D[py]||0)-v;if(py==='card')g.fc=(+g.fc||0)+v}}else{const w=Math.min(v,+g.saved||0);g.saved-=w;if(!u){D[py]=(+D[py]||0)+w;if(py==='card')g.fc=Math.max(0,(+g.fc||0)-w)}}if(g.fc>g.saved)g.fc=g.savedsave();render();gView(+ds.i);setTimeout(gMs,50)}
   else if(a==='add')chooser();
   else if(a==='calcNet')calcSheet('net');
@@ -1644,6 +1647,8 @@ document.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTou
 const st=window.BOOT.screen;
 if(!D.mig3){(D.tx||[]).forEach(t=>{if(t.kind==='exp')t.name=tidy(t.name)});D.mig3=1;save()}glMark();
 const salSync=()=>{if(!D.k2)return;const n=new Date();[new Date(n.getFullYear(),n.getMonth()-1,1),n].forEach(d=>{const k=mkey(d);if(D.lst&&k<D.lst)return;const w=D.salaryOn?month(d).workAmt:0,o=(D.fa||{})['sal:'+k];if((o?o.v:0)!==w){apb('sal:'+k,false);if(w)apb('sal:'+k,true,'cash',w);save()}})};salSync();setInterval(()=>{salSync();if(S.screen==='home')render()},36e5);
+// his install, once: a debt entry typed as the new running total (bigger than the paid entries before it, same day) becomes just the part on top
+const dbFix=()=>{if(!ME()||D.dbm1)return;D.dbm1=1;const fa=D.fa||{},G={};(D.debts||[]).forEach(x=>{(G[nrm(x.name)]=G[nrm(x.name)]||[]).push(x)});Object.entries(G).forEach(([k,g])=>{if(g.some(x=>x.rep)||fa['dp:'+k])return;const un=g.filter(x=>!x.paid),pd=g.filter(x=>x.paid);if(un.length!==1||!pd.length)return;const U=un[0],sm=pd.reduce((a,x)=>a+(+x.amt||0),0),d=+day0(new Date(U.id));if(!pd.every(x=>x.id<U.id&&+day0(new Date(x.id))===d)||!(U.amt>sm))return;U.o=U.amt;U.amt=Math.round((U.amt-sm)*100)/100})};dbFix();
 if(!D.mig6){D.mig6=1;D.mig5=1;(D.tx||[]).filter(t=>t.dk).forEach(t=>{apb('e:'+t.id,false);apb(t.dk,true,t.pay,-t.amt)});D.tx=(D.tx||[]).filter(t=>!t.dk)}save();
 {let c=null;try{c=JSON.parse(localStorage.getItem('fx'))}catch(e){}if(D.k2){if(c&&c.v===BV)vrun(c.j);else if(D.phone)vx(D.phone).then(ok=>ok&&render())}}
 render();fixKb();setTimeout(()=>{if(S.screen==='home')countUp();reveal()},60);
