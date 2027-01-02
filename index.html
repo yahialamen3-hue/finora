@@ -1328,7 +1328,7 @@ function rsBk(x){momX();try{localStorage.setItem('fprev',JSON.stringify({n:'قب
 const abk=()=>{if(!D.ob)return;const t=dv(Date.now()),L=bkL();if(L[0]&&L[0].d===t)return;L.unshift({d:t,j:JSON.stringify(CN())});L.length=Math.min(L.length,7);while(L.length){try{localStorage.setItem('fbk',JSON.stringify(L));break}catch(e){L.pop()}}};
 const bkDay=d=>{const x=new Date(d+'T12:00:00');return DN()[x.getDay()]+' '+x.getDate()+' '+MN()[x.getMonth()]};
 function note(t){S.msg=t;render();clearTimeout(window._mt);window._mt=setTimeout(()=>{S.msg=null;render()},1800)}
-const APPV='1798839848';
+const APPV='1798890336';
 const upChk=async()=>{try{const t=await(await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APP[V]='(\d+)'/);return m&&m[1]!==APPV?t:null}catch(e){return null}};
 const upPut=async t=>{try{const c=await caches.open('finora-v3'),r=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.all(['./','index.html',location.pathname].map(k=>c.put(k,r())))}catch(e){}};
 const upGo=async t=>{await upPut(t);location.reload()};
@@ -1564,7 +1564,7 @@ function ivSec(id){const x=(D.sec||[]).find(z=>z.id===id);if(!x)return;ivAm('sec
 function ivLn(x,v){const n=+x.n||1;return n>1&&v%n===0?{...x,p:v/n}:{...x,n:1,p:v}}
 function ivAm(k,id){const r=(D.invs||[]).find(z=>z[k]===id),t=k==='svc'?D.tx.find(z=>z.id===id):(D.sec||[]).find(z=>z.id===id);if(!r||!t||!r.items)return;const a=+t.amt||0,d=a-invTot(r.items);if(k==='svc'&&r.items.length<2){r.items=[svcItem(t)];return}if(!d)return;const x=r.items[0]||{t:'صور',n:1,p:0};r.items[0]=ivLn(x,invTot([x])+d)}
 function ivSvc(id){const t=D.tx.find(x=>x.id===id);if(!t)return;ivAm('svc',id);const i=(D.invs||[]).findIndex(r=>r.svc===t.id);V=i>=0?{step:5,client:D.invs[i].client,type:'',n:'',p:'',items:D.invs[i].items.map(x=>({...x})),edit:i}:{step:5,client:t.name,type:'',n:'',p:'',items:[svcItem(t)],svc:t.id};invFlow()}
-function svcItem(t){const a=+t.amt||0,q=+t.qn||0,ty=t.type==='فيديو'?'فيديو':t.qu==='hr'&&q?'ساعات عمل':'صور';return q&&a%q===0?{t:ty,n:q,p:a/q}:{t:q?ty+' ('+q+')':ty,n:1,p:a}}
+function svcItem(t){const a=+t.amt||0,q=+t.qn||0,ty=t.type==='فيديو'?'فيديو':'صور';if(t.qu==='hr'&&q&&ty==='صور')return{t:(t.name||'').trim()||ty,n:1,p:a};return q&&a%q===0?{t:ty,n:q,p:a/q}:{t:q?ty+' ('+q+')':ty,n:1,p:a}}
 function invFlow(){
   if(!V){$('layer').innerHTML='';return}
   const N=4,on=i=>V.step>=i?'on':'',cnt=`<div class="sub">${Math.min(V.step,N)} / ${N}</div>`;
